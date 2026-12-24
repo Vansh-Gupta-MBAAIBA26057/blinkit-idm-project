@@ -178,7 +178,10 @@
     }
     svg.diagram { display: block; margin: 0 auto; max-width: 100%; height: auto; user-select: none; }
     .svg-node { cursor: pointer; transition: opacity 0.15s ease; }
-    .svg-node:hover rect, .svg-node:hover path { stroke: var(--blinkit-green); stroke-width: 2.5px; }
+    .svg-node:hover .svg-box-bg,
+    .svg-node:hover .svg-box-proc,
+    .svg-node:hover .svg-box-store { stroke: var(--blinkit-green); stroke-width: 2.5px; }
+    .svg-box-head { stroke: none !important; }
     .svg-edge { stroke: var(--line); stroke-width: 1.6; fill: none; transition: stroke 0.15s ease, stroke-width 0.15s ease; }
     .svg-edge.highlight { stroke: var(--line-active); stroke-width: 2.6; }
     .svg-label { fill: var(--text); font-size: 11.5px; font-weight: 700; pointer-events: none; }
@@ -730,14 +733,49 @@ CREATE TABLE deliveries (
     ];
 
     function renderERD() {
+      const markerFor = (code) => {
+        if (code === '||') return 'url(#cf-one)';
+        if (code === 'o|') return 'url(#cf-opt-one)';
+        if (code === '|<') return 'url(#cf-many)';
+        return 'url(#cf-opt-many)';
+      };
+    
       const svg = `
-      <svg class="diagram" viewBox="0 0 950 495" width="950" height="495">
-        ${erdEdges.map(e => `<path class="svg-edge erd-edge" data-from="${e.from}" data-to="${e.to}" d="${e.path}"></path>`).join('')}
+      <svg class="diagram" viewBox="0 0 950 510" width="950" height="510">
+        <defs>
+          <!-- Mandatory One (||) -->
+          <marker id="cf-one" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto-start-reverse">
+            <path d="M5,2 L5,12 M9,2 L9,12" stroke="var(--line)" stroke-width="1.7" fill="none"/>
+          </marker>
+          <!-- Optional One (o|) -->
+          <marker id="cf-opt-one" markerWidth="18" markerHeight="14" refX="16" refY="7" orient="auto-start-reverse">
+            <circle cx="5" cy="7" r="3.2" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+            <path d="M12,2 L12,12" stroke="var(--line)" stroke-width="1.7" fill="none"/>
+          </marker>
+          <!-- Mandatory Many (|<) -->
+          <marker id="cf-many" markerWidth="16" markerHeight="14" refX="14" refY="7" orient="auto-start-reverse">
+            <path d="M4,2 L4,12 M5,7 L13,2 M5,7 L13,12 M5,7 L13,7" stroke="var(--line)" stroke-width="1.6" fill="none"/>
+          </marker>
+          <!-- Optional Many (o<) -->
+          <marker id="cf-opt-many" markerWidth="20" markerHeight="14" refX="18" refY="7" orient="auto-start-reverse">
+            <circle cx="5" cy="7" r="3.2" fill="var(--surface)" stroke="var(--line)" stroke-width="1.5"/>
+            <path d="M9,7 L17,2 M9,7 L17,12 M9,7 L17,7" stroke="var(--line)" stroke-width="1.6" fill="none"/>
+          </marker>
+        </defs>
+    
+        ${erdEdges.map(e => `
+          <path class="svg-edge erd-edge"
+                data-from="${e.from}" data-to="${e.to}"
+                d="${e.path}"
+                marker-start="${markerFor(e.c1)}"
+                marker-end="${markerFor(e.c2)}"></path>
+        `).join('')}
+    
         ${erdNodes.map(n => `
           <g class="svg-node erd-node" data-id="${n.id}" onclick="selectERD('${n.id}')">
             <rect class="svg-box-bg" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7"></rect>
-            <rect class="svg-box-head" x="${n.x}" y="${n.y}" width="${n.w}" height="24" rx="6"></rect>
-            <rect class="svg-box-head" x="${n.x}" y="${n.y+16}" width="${n.w}" height="8"></rect>
+            <rect class="svg-box-head" x="${n.x+1}" y="${n.y+1}" width="${n.w-2}" height="24" rx="6"></rect>
+            <rect class="svg-box-head" x="${n.x+1}" y="${n.y+17}" width="${n.w-2}" height="8"></rect>
             <text class="svg-head-text" x="${n.x + n.w/2}" y="${n.y + 16}" text-anchor="middle">${n.id}</text>
             ${n.cols.map((c,i) => `<text class="svg-sub" x="${n.x+10}" y="${n.y+42+i*16}">${c}</text>`).join('')}
           </g>
@@ -764,16 +802,35 @@ CREATE TABLE deliveries (
       unf: `<h3>Unnormalized Form (UNF) — Raw Order Invoice</h3>
             <p style="font-size:0.88rem;margin-bottom:0.5rem;">Repeating groups inside a single row (<code>product_list</code>, <code>qty_list</code>) cause update anomalies.</p>
             <div class="table-wrap"><table><thead><tr><th>order_id</th><th>customer_name</th><th>store_name</th><th>product_list</th><th>qty_list</th><th>total</th></tr></thead>
-            <tbody><tr><td>501</td><td>Aarav</td><td>Indiranagar</td><td>Milk, Bananas</td><td>2, 1</td><td>181.00</td></tr></tbody></table></div>`,
+            <tbody><tr><td>501</td><td>Aarav</td><td>Indiranagar</td><td>Milk 1L, Bananas</td><td>2, 1</td><td>181.00</td></tr></tbody></table></div>`,
+    
       '1nf': `<h3>First Normal Form (1NF) — Atomic Values</h3>
               <p style="font-size:0.88rem;margin-bottom:0.5rem;">Repeating groups flattened; Composite PK is <code>(order_id, product_id)</code>.</p>
               <div class="table-wrap"><table><thead><tr><th>order_id</th><th>product_id</th><th>customer_name</th><th>store_name</th><th>product_name</th><th>qty</th><th>unit_price</th></tr></thead>
               <tbody><tr><td>501</td><td>1</td><td>Aarav</td><td>Indiranagar</td><td>Milk 1L</td><td>2</td><td>68.00</td></tr>
               <tr><td>501</td><td>2</td><td>Aarav</td><td>Indiranagar</td><td>Bananas</td><td>1</td><td>45.00</td></tr></tbody></table></div>`,
+    
       '2nf': `<h3>Second Normal Form (2NF) — Partial Dependencies Removed</h3>
-              <p style="font-size:0.88rem;"><code>customer_name</code> &amp; <code>store_name</code> depend only on <code>order_id</code>; <code>product_name</code> depends only on <code>product_id</code>. Split into <code>orders</code>, <code>products</code>, and <code>order_items</code>.</p>`,
+              <p style="font-size:0.88rem;margin-bottom:0.6rem;">Split so non-key attributes depend on the <em>entire</em> primary key.</p>
+              <div class="grid-2">
+                <div class="table-wrap"><strong>orders</strong> (PK: <code>order_id</code>)<table><thead><tr><th>order_id</th><th>customer_name</th><th>store_name</th><th>city</th></tr></thead>
+                <tbody><tr><td>501</td><td>Aarav</td><td>Indiranagar</td><td>Bengaluru</td></tr></tbody></table></div>
+                <div class="table-wrap"><strong>products</strong> (PK: <code>product_id</code>)<table><thead><tr><th>product_id</th><th>product_name</th><th>category_name</th></tr></thead>
+                <tbody><tr><td>1</td><td>Milk 1L</td><td>Dairy &amp; Eggs</td></tr><tr><td>2</td><td>Bananas</td><td>Fruits &amp; Veg</td></tr></tbody></table></div>
+              </div>
+              <div class="table-wrap" style="margin-top:0.75rem;"><strong>order_items</strong> (Composite PK: <code>order_id, product_id</code>)<table><thead><tr><th>order_id</th><th>product_id</th><th>qty</th><th>unit_price_at_order</th></tr></thead>
+              <tbody><tr><td>501</td><td>1</td><td>2</td><td>68.00</td></tr><tr><td>501</td><td>2</td><td>1</td><td>45.00</td></tr></tbody></table></div>`,
+    
       '3nf': `<h3>Third Normal Form (3NF) — Transitive Dependencies Removed</h3>
-              <p style="font-size:0.88rem;"><code>city</code> depends on <code>zone_id</code> (not <code>store_id</code>); <code>category_name</code> depends on <code>category_id</code> (not <code>product_id</code>). Final schema satisfies 3NF across all 12 tables.</p>`
+              <p style="font-size:0.88rem;margin-bottom:0.6rem;"><code>city</code> moved to <code>delivery_zones</code> and <code>category_name</code> moved to <code>categories</code>.</p>
+              <div class="grid-2">
+                <div class="table-wrap"><strong>delivery_zones</strong> (PK: <code>zone_id</code>)<table><thead><tr><th>zone_id</th><th>zone_name</th><th>city</th></tr></thead>
+                <tbody><tr><td>1</td><td>Indiranagar</td><td>Bengaluru</td></tr></tbody></table></div>
+                <div class="table-wrap"><strong>categories</strong> (PK: <code>category_id</code>)<table><thead><tr><th>category_id</th><th>category_name</th></tr></thead>
+                <tbody><tr><td>1</td><td>Dairy &amp; Eggs</td></tr><tr><td>2</td><td>Fruits &amp; Veg</td></tr></tbody></table></div>
+              </div>
+              <div class="table-wrap" style="margin-top:0.75rem;"><strong>dark_stores</strong> (PK: <code>store_id</code>, FK: <code>zone_id</code>) &nbsp;|&nbsp; <strong>products</strong> (PK: <code>product_id</code>, FK: <code>category_id</code>)<table><thead><tr><th>store_id</th><th>store_name</th><th>zone_id (FK)</th></tr></thead>
+              <tbody><tr><td>1</td><td>Blinkit DS-Indiranagar</td><td>1</td></tr></tbody></table></div>`
     };
     document.querySelectorAll('[data-norm]').forEach(btn => {
       btn.addEventListener('click', () => {
