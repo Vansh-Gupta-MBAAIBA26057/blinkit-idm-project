@@ -11,16 +11,15 @@
       --surface-alt: #f0f2f5;
       --text: #1b1e23;
       --text-muted: #5a6270;
-      --border: #e2e6ec;
+      --border: #d8dee6;
+      --line: #64748b;
+      --line-active: #0c831f;
       --blinkit-yellow: #f8cb46;
       --blinkit-green: #0c831f;
       --blinkit-green-soft: #e8f5ea;
-      --accent-dark: #1c1c1c;
       --code-bg: #11161d;
       --code-text: #e6edf3;
       --shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
-      --danger: #d93025;
-      --warn: #b06000;
     }
 
     [data-theme="dark"] {
@@ -30,15 +29,14 @@
       --text: #f0f3f6;
       --text-muted: #9aa4b2;
       --border: #2c333d;
+      --line: #7c8b9f;
+      --line-active: #22c55e;
       --blinkit-yellow: #f8cb46;
       --blinkit-green: #22c55e;
-      --blinkit-green-soft: rgba(34, 197, 94, 0.14);
-      --accent-dark: #f8cb46;
+      --blinkit-green-soft: rgba(34, 197, 94, 0.16);
       --code-bg: #0b0e12;
       --code-text: #e6edf3;
       --shadow: 0 6px 22px rgba(0, 0, 0, 0.35);
-      --danger: #f87171;
-      --warn: #fbbf24;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,10 +45,9 @@
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
-      transition: background 0.25s ease, color 0.25s ease;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
-    /* Header */
     header {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -74,12 +71,10 @@
       font-size: 1rem;
       letter-spacing: -0.02em;
     }
-    .brand-badge span { color: var(--blinkit-green); }
-    [data-theme="dark"] .brand-badge span { color: #0c831f; }
+    .brand-badge span { color: #0c831f; }
     .brand-title h1 { font-size: 1rem; font-weight: 700; }
     .brand-title p { font-size: 0.78rem; color: var(--text-muted); }
 
-    .header-actions { display: flex; align-items: center; gap: 0.6rem; }
     .theme-toggle {
       background: var(--surface-alt);
       color: var(--text);
@@ -89,14 +84,9 @@
       font-size: 0.82rem;
       font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: all 0.2s ease;
     }
     .theme-toggle:hover { border-color: var(--blinkit-yellow); }
 
-    /* Nav Tabs */
     nav {
       background: var(--surface);
       border-bottom: 1px solid var(--border);
@@ -115,20 +105,15 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s ease;
     }
     .tab-btn:hover { color: var(--text); }
-    .tab-btn.active {
-      color: var(--blinkit-green);
-      border-bottom-color: var(--blinkit-green);
-    }
+    .tab-btn.active { color: var(--blinkit-green); border-bottom-color: var(--blinkit-green); }
 
-    main { max-width: 1180px; margin: 1.5rem auto; padding: 0 1.25rem 3rem; }
-    .section { display: none; animation: fadeIn 0.22s ease; }
+    main { max-width: 1220px; margin: 1.5rem auto; padding: 0 1.25rem 3rem; }
+    .section { display: none; animation: fadeIn 0.2s ease; }
     .section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Cards & Grids */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -138,9 +123,8 @@
       margin-bottom: 1.15rem;
     }
     .card h2 { font-size: 1.15rem; margin-bottom: 0.5rem; }
-    .card h3 { font-size: 0.98rem; margin: 0.8rem 0 0.4rem; }
+    .card h3 { font-size: 0.98rem; margin: 0.7rem 0 0.4rem; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1rem; }
 
     .hero {
       background: linear-gradient(135deg, rgba(248, 203, 70, 0.22), rgba(12, 131, 31, 0.12));
@@ -161,16 +145,11 @@
     }
     .badge.yellow { background: rgba(248, 203, 70, 0.35); color: #5c4300; }
     [data-theme="dark"] .badge.yellow { color: #f8cb46; }
-    .badge.pk { background: rgba(248, 203, 70, 0.35); color: #7a5700; }
-    [data-theme="dark"] .badge.pk { color: #f8cb46; }
-    .badge.fk { background: rgba(59, 130, 246, 0.18); color: #1d4ed8; }
-    [data-theme="dark"] .badge.fk { color: #60a5fa; }
 
     ul.clean { padding-left: 1.15rem; }
     ul.clean li { margin-bottom: 0.35rem; font-size: 0.92rem; }
 
-    /* Pills & Sub-tabs */
-    .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.9rem; }
     .pill {
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -181,116 +160,68 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .pill.active {
-      background: var(--blinkit-green);
-      color: #fff;
-      border-color: var(--blinkit-green);
-    }
+    .pill.active { background: var(--blinkit-green); color: #fff; border-color: var(--blinkit-green); }
 
-    /* Tables */
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
-    th, td {
-      border-bottom: 1px solid var(--border);
-      padding: 0.6rem 0.7rem;
-      text-align: left;
-      vertical-align: top;
-    }
+    th, td { border-bottom: 1px solid var(--border); padding: 0.6rem 0.7rem; text-align: left; vertical-align: top; }
     th { background: var(--surface-alt); font-weight: 700; }
 
-    /* ERD Grid */
-    .erd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0.85rem; }
-    .entity-box {
-      border: 1.5px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      padding: 0.75rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .entity-box:hover, .entity-box.selected {
-      border-color: var(--blinkit-green);
-      box-shadow: 0 0 0 3px var(--blinkit-green-soft);
-    }
-    .entity-head {
-      font-weight: 800;
-      font-size: 0.9rem;
-      padding-bottom: 0.4rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 0.45rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .attr { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.22rem; display: flex; justify-content: space-between; }
-
-    /* Search Input */
-    input.search {
-      width: 100%;
-      max-width: 360px;
-      padding: 0.5rem 0.8rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+    /* Interactive SVG Diagrams */
+    .diagram-scroll {
+      overflow-x: auto;
       background: var(--surface-alt);
-      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
       margin-bottom: 0.9rem;
-      font-size: 0.88rem;
+    }
+    svg.diagram { display: block; margin: 0 auto; max-width: 100%; height: auto; user-select: none; }
+    .svg-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .svg-node:hover rect, .svg-node:hover path { stroke: var(--blinkit-green); stroke-width: 2.5px; }
+    .svg-edge { stroke: var(--line); stroke-width: 1.6; fill: none; transition: stroke 0.15s ease, stroke-width 0.15s ease; }
+    .svg-edge.highlight { stroke: var(--line-active); stroke-width: 2.6; }
+    .svg-label { fill: var(--text); font-size: 11.5px; font-weight: 700; pointer-events: none; }
+    .svg-sub { fill: var(--text-muted); font-size: 10px; pointer-events: none; }
+    .svg-flow-label { fill: var(--text-muted); font-size: 9.5px; font-weight: 600; }
+    .svg-box-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1.6; }
+    .svg-box-proc { fill: var(--surface); stroke: var(--blinkit-green); stroke-width: 2; }
+    .svg-box-store { fill: var(--surface); stroke: var(--blinkit-yellow); stroke-width: 2; }
+    .svg-box-head { fill: var(--blinkit-yellow); }
+    .svg-head-text { fill: #111111; font-size: 11px; font-weight: 800; pointer-events: none; }
+    .svg-node.selected .svg-box-bg,
+    .svg-node.selected .svg-box-proc,
+    .svg-node.selected .svg-box-store {
+      stroke: var(--blinkit-green);
+      stroke-width: 3;
+      filter: drop-shadow(0 0 6px rgba(12, 131, 31, 0.35));
     }
 
-    /* Code Blocks */
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.78rem;
+      color: var(--text-muted); margin-bottom: 0.75rem; align-items: center;
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 0.35rem; }
+    .swatch { width: 14px; height: 10px; display: inline-block; border-radius: 3px; border: 1.5px solid; }
+
+    input.search {
+      width: 100%; max-width: 360px; padding: 0.5rem 0.8rem; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--text);
+      margin-bottom: 0.9rem; font-size: 0.88rem;
+    }
+
     .code-wrap { position: relative; margin-top: 0.5rem; }
     pre {
-      background: var(--code-bg);
-      color: var(--code-text);
-      padding: 0.95rem;
-      border-radius: 10px;
-      overflow-x: auto;
-      font-size: 0.8rem;
-      line-height: 1.45;
+      background: var(--code-bg); color: var(--code-text); padding: 0.95rem;
+      border-radius: 10px; overflow-x: auto; font-size: 0.8rem; line-height: 1.45;
       font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
     }
     .copy-btn {
-      position: absolute;
-      top: 0.55rem;
-      right: 0.55rem;
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      padding: 0.28rem 0.6rem;
-      font-size: 0.74rem;
-      cursor: pointer;
+      position: absolute; top: 0.55rem; right: 0.55rem;
+      background: rgba(255,255,255,0.14); color: #fff; border: none;
+      border-radius: 6px; padding: 0.28rem 0.6rem; font-size: 0.74rem; cursor: pointer;
     }
-    .copy-btn:hover { background: rgba(255, 255, 255, 0.25); }
-
-    /* DFD Boxes */
-    .dfd-stage {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.85rem;
-      padding: 1.1rem;
-      background: var(--surface-alt);
-      border-radius: 10px;
-      border: 1px dashed var(--border);
-      margin-bottom: 1rem;
-    }
-    .dfd-node {
-      background: var(--surface);
-      border: 2px solid var(--border);
-      border-radius: 10px;
-      padding: 0.7rem 0.95rem;
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-align: center;
-      min-width: 145px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .dfd-node.process { border-color: var(--blinkit-green); border-radius: 18px; }
-    .dfd-node.store { border-left: 5px solid var(--blinkit-yellow); border-radius: 4px; }
-    .dfd-node.selected { background: var(--blinkit-green-soft); border-color: var(--blinkit-green); }
+    .copy-btn:hover { background: rgba(255,255,255,0.25); }
 
     footer {
       border-top: 1px solid var(--border);
@@ -311,9 +242,7 @@
         <p>MBA Year 1 — DBMS & SQL Capstone Project</p>
       </div>
     </div>
-    <div class="header-actions">
-      <button id="themeToggle" class="theme-toggle" aria-label="Toggle color theme">🌙 Dark Mode</button>
-    </div>
+    <button id="themeToggle" class="theme-toggle" aria-label="Toggle color theme">🌙 Dark Mode</button>
   </header>
 
   <nav id="mainNav">
@@ -330,7 +259,7 @@
     <section id="overview" class="section active">
       <div class="hero">
         <span class="badge yellow">MBA DBMS Capstone</span>
-        <span class="badge">10 Normalized Tables (3NF)</span>
+        <span class="badge">12 Normalized Tables (3NF)</span>
         <h2 style="margin-top:0.55rem;">Problem Statement</h2>
         <p style="font-size:0.95rem; margin-top:0.35rem;">
           Blinkit’s hyperlocal dark stores face real-time inventory mismatches, stockouts, and rider dispatch bottlenecks, causing order cancellations and missed 10-minute delivery SLAs. This project designs a normalized relational database to track SKU stock, order fulfillment, and rider efficiency, enabling managers to optimize replenishment and minimize turnaround times.
@@ -372,46 +301,53 @@
       </div>
     </section>
 
-    <!-- 2. DFD EXPLORER -->
+    <!-- 2. INTERACTIVE SVG DFD EXPLORER -->
     <section id="dfd" class="section">
       <div class="card">
-        <h2>Interactive Data Flow Diagram (DFD) Explorer</h2>
-        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.8rem;">
-          Switch between Level 0, Level 1, and Level 2. Click any process, entity, or data store to inspect its incoming/outgoing flows.
-        </p>
+        <h2>Interactive Data Flow Diagram (DFD) — Connected Flows</h2>
+        <div class="legend">
+          <span><i class="swatch" style="border-color:var(--border);background:var(--surface);"></i> External Entity</span>
+          <span><i class="swatch" style="border-color:var(--blinkit-green);border-radius:8px;background:var(--surface);"></i> Process</span>
+          <span><i class="swatch" style="border-color:var(--blinkit-yellow);background:var(--surface);"></i> Data Store (D1–D7)</span>
+        </div>
         <div class="pill-row">
           <button class="pill active" data-dfd="0">Level 0 (Context)</button>
           <button class="pill" data-dfd="1">Level 1 (Sub-Processes)</button>
           <button class="pill" data-dfd="2">Level 2 (Process 2.0 Picking)</button>
         </div>
-        <div id="dfdStage" class="dfd-stage"></div>
-        <div id="dfdDetail" style="padding:0.8rem; background:var(--surface-alt); border-radius:8px; font-size:0.88rem;">
-          Click any node above to view its data flows and description.
+        <div class="diagram-scroll" id="dfdScroll"></div>
+        <div id="dfdDetail" style="padding:0.85rem; background:var(--surface-alt); border-radius:8px; font-size:0.88rem;">
+          Click any entity, process, or data store in the diagram to highlight its connected data flows.
         </div>
       </div>
     </section>
 
-    <!-- 3. CROW'S FOOT ERD -->
+    <!-- 3. INTERACTIVE CROW'S FOOT ERD -->
     <section id="erd" class="section">
       <div class="card">
-        <h2>Step 3: Complete 10-Table Crow's Foot ERD (Coronel & Morris)</h2>
-        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.9rem;">
-          Click any entity card to inspect its Primary Key (PK), Foreign Keys (FK), constraints, and exact relationship cardinalities.
-        </p>
-        <div id="erdGrid" class="erd-grid"></div>
+        <h2>Crow's Foot ERD (Coronel & Morris Notation — 12 Connected Tables)</h2>
+        <div class="legend">
+          <span><strong>||</strong> Mandatory One (1..1)</span>
+          <span><strong>o|</strong> Optional One (0..1)</span>
+          <span><strong>|&lt;</strong> Mandatory Many (1..*)</span>
+          <span><strong>o&lt;</strong> Optional Many (0..*)</span>
+        </div>
+        <div class="diagram-scroll" id="erdScroll"></div>
+        <div id="erdDetail" style="padding:0.85rem; background:var(--surface-alt); border-radius:8px; font-size:0.88rem;">
+          Click any table in the ERD above to highlight all its foreign-key relationships and inspect its columns &amp; constraints.
+        </div>
       </div>
-      <div id="erdDetail" class="card">
-        <h3>Select an entity above to inspect relationships & constraints</h3>
-      </div>
+
       <div class="card">
         <h3>Relationship & Cardinality Matrix</h3>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Parent Entity</th><th>Action Verb</th><th>Child Entity</th><th>Cardinality (Crow's Foot)</th><th>Associative / Notes</th></tr>
+              <tr><th>Parent Entity</th><th>Action Verb</th><th>Child Entity</th><th>Cardinality (Crow's Foot)</th><th>Notes</th></tr>
             </thead>
             <tbody>
               <tr><td>delivery_zones</td><td>contains</td><td>dark_stores</td><td>1 : M (1..1 to 1..*)</td><td>Mandatory store zone</td></tr>
+              <tr><td>delivery_zones</td><td>serves</td><td>customers</td><td>1 : M (1..1 to 0..*)</td><td>Hyperlocal customer zone</td></tr>
               <tr><td>customers</td><td>places</td><td>orders</td><td>1 : M (1..1 to 0..*)</td><td>Tracks 0-order customers</td></tr>
               <tr><td>dark_stores</td><td>fulfills</td><td>orders</td><td>1 : M (1..1 to 0..*)</td><td>Single store per order</td></tr>
               <tr><td>orders</td><td>includes</td><td>order_items</td><td>1 : M (1..1 to 1..*)</td><td>Resolves M:N Orders–Products</td></tr>
@@ -419,7 +355,9 @@
               <tr><td>categories</td><td>classifies</td><td>products</td><td>1 : M (1..1 to 1..*)</td><td>Mandatory SKU category</td></tr>
               <tr><td>dark_stores</td><td>stocks</td><td>store_inventory</td><td>1 : M (1..1 to 0..*)</td><td>Resolves M:N Stores–Products</td></tr>
               <tr><td>products</td><td>stored as</td><td>store_inventory</td><td>1 : M (1..1 to 0..*)</td><td>stock_qty >= 0</td></tr>
-              <tr><td>suppliers</td><td>ships</td><td>replenishment_orders</td><td>1 : M (1..1 to 0..*)</td><td>Restock header/line</td></tr>
+              <tr><td>suppliers</td><td>ships</td><td>replenishment_orders</td><td>1 : M (1..1 to 0..*)</td><td>Restock delivery</td></tr>
+              <tr><td>dark_stores</td><td>receives</td><td>replenishment_orders</td><td>1 : M (1..1 to 0..*)</td><td>Restock destination</td></tr>
+              <tr><td>products</td><td>restocked via</td><td>replenishment_orders</td><td>1 : M (1..1 to 0..*)</td><td>SKU restock line</td></tr>
               <tr><td>orders</td><td>dispatched via</td><td>deliveries</td><td>1 : 0..1</td><td>Cancelled orders have 0</td></tr>
               <tr><td>delivery_partners</td><td>executes</td><td>deliveries</td><td>1 : M (1..1 to 0..*)</td><td>Rider SLA tracking</td></tr>
             </tbody>
@@ -439,33 +377,6 @@
           <button class="pill" data-norm="3nf">3NF (No Transitive FD)</button>
         </div>
         <div id="normContent"></div>
-      </div>
-      <div class="card">
-        <h3>3NF Schema Verification Summary</h3>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr><th>Table Name</th><th>PK Type</th><th>Partial FD?</th><th>Transitive FD?</th><th>Status</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>delivery_zones</td><td>Single (zone_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-              <tr><td>dark_stores</td><td>Single (store_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-              <tr><td>customers</td><td>Single (customer_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-              <tr><td>categories</td><td>Single (category_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-              <tr><td>products</td><td>Single (product_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-              <tr><td>store_inventory</td><td>Composite (store_id, product_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-              <tr><td>suppliers</td><td>Single (supplier_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-              <tr><td>replenishment_orders</td><td>Single (replen_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-              <tr><td>orders</td><td>Single (order_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-              <tr><td>order_items</td><td>Composite (order_id, product_id)</td><td>No</td><td>No*</td><td><span class="badge">3NF (Snapshot Price)</span></td></tr>
-              <tr><td>delivery_partners</td><td>Single (partner_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-              <tr><td>deliveries</td><td>Single (delivery_id)</td><td>No</td><td>No</td><td><span class="badge">3NF</span></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p style="font-size:0.8rem; color:var(--text-muted); margin-top:0.5rem;">
-          *Intentional denormalization: <code>order_items.unit_price_at_order</code> preserves historical order pricing even if <code>products.current_price</code> changes later.
-        </p>
       </div>
     </section>
 
@@ -587,50 +498,12 @@ CREATE TABLE deliveries (
 );</pre>
         </div>
       </div>
-
-      <div class="card">
-        <h3>Sample Seed Data (DML Snippet with Edge Cases)</h3>
-        <div class="code-wrap">
-          <button class="copy-btn" onclick="copyCode('dmlCode')">Copy SQL</button>
-          <pre id="dmlCode">INSERT INTO delivery_zones (zone_name, city) VALUES
-('Indiranagar','Bengaluru'), ('Koramangala','Bengaluru'), ('South Delhi','Delhi');
-
-INSERT INTO dark_stores (zone_id, store_name, capacity_skus) VALUES
-(1, 'Blinkit DS-Indiranagar', 3200),
-(2, 'Blinkit DS-Koramangala', 3800),
-(3, 'Blinkit DS-Saket', 4000);
-
--- Includes Customer 3 with ZERO orders (analytical edge case)
-INSERT INTO customers (full_name, phone, zone_id, created_at) VALUES
-('Aarav Sharma','9876543210',1,'2026-01-10'),
-('Diya Nair','9876543211',2,'2026-02-05'),
-('Kabir Mehta','9876543212',1,'2026-03-01');
-
-INSERT INTO categories (category_name) VALUES
-('Dairy & Eggs'), ('Fruits & Veg'), ('Snacks & Beverages');
-
-INSERT INTO products (category_id, sku_code, product_name, current_price) VALUES
-(1,'SKU-MLK-1L','Full Cream Milk 1L',68.00),
-(2,'SKU-BNN-6','Robusta Bananas (6 pcs)',45.00),
-(3,'SKU-CHP-90','Salted Potato Chips 90g',30.00);
-
-INSERT INTO store_inventory VALUES
-(1,1,8,20), (1,2,42,15), (2,1,5,20), (2,3,60,25); -- Low-stock alerts triggered
-
-INSERT INTO orders (customer_id, store_id, order_ts, status, total_amount) VALUES
-(1,1,'2026-04-02 09:10:00','Delivered',136.00),
-(2,2,'2026-04-02 10:15:00','Cancelled',90.00);</pre>
-        </div>
-      </div>
     </section>
 
     <!-- 6. ANALYTICAL SQL -->
     <section id="sql" class="section">
       <div class="card">
         <h2>Step 6: 10 Managerial Analytical SQL Queries</h2>
-        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:0.8rem;">
-          Covers <code>INNER JOIN</code>, <code>LEFT JOIN</code>, anti-join (<code>IS NULL</code>), <code>UNION</code>, <code>GROUP BY/HAVING</code>, <code>CASE</code>, and time-diff SLA analytics.
-        </p>
         <div id="sqlList"></div>
       </div>
     </section>
@@ -641,13 +514,12 @@ INSERT INTO orders (customer_id, store_id, order_ts, status, total_amount) VALUE
   </footer>
 
   <script>
-    // Theme Toggle with localStorage
+    // Theme Toggle
     const html = document.documentElement;
     const toggleBtn = document.getElementById('themeToggle');
     const savedTheme = localStorage.getItem('blinkit-theme') || 'light';
     html.setAttribute('data-theme', savedTheme);
     updateThemeBtn(savedTheme);
-
     toggleBtn.addEventListener('click', () => {
       const next = html.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       html.setAttribute('data-theme', next);
@@ -668,7 +540,7 @@ INSERT INTO orders (customer_id, store_id, order_ts, status, total_amount) VALUE
       });
     });
 
-    // Business Rules Data
+    // Business Rules
     const rules = [
       { id:'BR-01', text:'Each Delivery Zone may contain one or many Dark Stores; each Dark Store belongs to exactly one Zone.', ref:'delivery_zones → dark_stores (1:M)' },
       { id:'BR-02', text:'A Customer may place zero or many Orders; each Order must be placed by exactly one Customer.', ref:'customers → orders (1:M)' },
@@ -689,44 +561,132 @@ INSERT INTO orders (customer_id, store_id, order_ts, status, total_amount) VALUE
     renderRules();
     document.getElementById('ruleSearch').addEventListener('input', e => renderRules(e.target.value));
 
-    // DFD Data
-    const dfdData = {
-      0: [
-        { name:'Customer', type:'entity', info:'Sends order requests & payment; receives live tracking & invoice.' },
-        { name:'0.0 Blinkit Dark Store System', type:'process', info:'Central system orchestrating inventory, order routing, dispatch, and analytics.' },
-        { name:'Dark Store Staff', type:'entity', info:'Receives pick lists & low-stock alerts; updates shelf stock & packing status.' },
-        { name:'Delivery Partner', type:'entity', info:'Receives dispatch tickets & route details; confirms delivery completion.' },
-        { name:'Supplier', type:'entity', info:'Receives replenishment POs; sends bulk shipment manifests.' },
-        { name:'Ops Manager', type:'entity', info:'Queries SLA compliance, stockout frequency, and revenue dashboards.' }
-      ],
-      1: [
-        { name:'1.0 Order Routing', type:'process', info:'Validates customer (D1) and maps zone dark store (D2), writes order (D3).' },
-        { name:'2.0 Inventory & Picking', type:'process', info:'Checks/deducts stock in D4 Store Inventory and issues pick list.' },
-        { name:'3.0 Dispatch & Delivery', type:'process', info:'Assigns rider (D5) and logs SLA timestamps in D6 Deliveries.' },
-        { name:'4.0 Replenishment', type:'process', info:'Triggers supplier POs when stock_qty <= reorder_level.' },
-        { name:'5.0 SLA Analytics', type:'process', info:'Aggregates D2–D6 into managerial KPIs.' },
-        { name:'D4 Store Inventory', type:'store', info:'Stores SKU prices, aisle stock_qty, and reorder thresholds.' }
-      ],
-      2: [
-        { name:'2.1 Validate SKU Stock', type:'process', info:'Reads D3 order items and checks D4 stock_qty in real time.' },
-        { name:'2.2 Reserve & Deduct', type:'process', info:'Decrements stock_qty in D4 or flags partial cancellation.' },
-        { name:'2.3 Generate Pick-List', type:'process', info:'Builds bin-level pick sheet for Dark Store Staff.' },
-        { name:'2.4 Low-Stock Alert', type:'process', info:'If stock_qty <= reorder_level, fires reorder trigger to 4.0.' }
-      ]
+    // ========= INTERACTIVE SVG DFD ENGINE =========
+    const dfdDiagrams = {
+      0: {
+        w: 900, h: 400,
+        nodes: [
+          { id:'P0', type:'process', x:350, y:150, w:200, h:100, title:'0.0 Blinkit', sub:'Dark Store & Order System', desc:'Central operational system coordinating order routing, inventory allocation, rider dispatch, replenishment, and SLA analytics.' },
+          { id:'CUST', type:'entity', x:30, y:45, w:160, h:56, title:'Customer', sub:'External Entity', desc:'Submits order requests & payments; receives order confirmations, live tracking, and invoices.' },
+          { id:'STAFF', type:'entity', x:30, y:295, w:160, h:56, title:'Dark Store Staff', sub:'External Entity', desc:'Receives SKU pick lists & low-stock alerts; updates shelf stock & packing status.' },
+          { id:'RIDER', type:'entity', x:710, y:45, w:160, h:56, title:'Delivery Partner', sub:'External Entity', desc:'Receives dispatch tickets & route details; confirms pickup & drop-off timestamps.' },
+          { id:'SUPP', type:'entity', x:710, y:295, w:160, h:56, title:'Supplier', sub:'External Entity', desc:'Receives replenishment POs; sends bulk shipment manifests to dark stores.' },
+          { id:'MGR', type:'entity', x:370, y:320, w:160, h:52, title:'Ops Manager', sub:'External Entity', desc:'Requests SLA, stockout, rider efficiency, and revenue dashboards.' }
+        ],
+        edges: [
+          { from:'CUST', to:'P0', label:'Order & Payment', path:'M 190 73 L 350 175' },
+          { from:'P0', to:'CUST', label:'Tracking & Invoice', path:'M 350 198 L 190 92' },
+          { from:'P0', to:'STAFF', label:'Pick List / Alerts', path:'M 350 220 L 190 315' },
+          { from:'STAFF', to:'P0', label:'Packed Status', path:'M 190 335 L 350 242' },
+          { from:'P0', to:'RIDER', label:'Dispatch Ticket', path:'M 550 175 L 710 73' },
+          { from:'RIDER', to:'P0', label:'Delivery Proof', path:'M 710 92 L 550 198' },
+          { from:'P0', to:'SUPP', label:'Replenish PO', path:'M 550 220 L 710 315' },
+          { from:'SUPP', to:'P0', label:'Stock Manifest', path:'M 710 335 L 550 242' },
+          { from:'P0', to:'MGR', label:'SLA & KPI Reports', path:'M 450 250 L 450 320' }
+        ]
+      },
+      1: {
+        w: 960, h: 460,
+        nodes: [
+          { id:'CUST', type:'entity', x:20, y:40, w:130, h:52, title:'Customer', sub:'Entity', desc:'Places order & receives live status.' },
+          { id:'P1', type:'process', x:200, y:30, w:155, h:70, title:'1.0 Order', sub:'Routing & Validation', desc:'Validates customer & zone dark store, writes new order.' },
+          { id:'P2', type:'process', x:425, y:30, w:155, h:70, title:'2.0 Inventory', sub:'Allocation & Picking', desc:'Checks/deducts SKU stock & generates pick list.' },
+          { id:'P3', type:'process', x:650, y:30, w:155, h:70, title:'3.0 Dispatch', sub:'& Last-Mile Delivery', desc:'Assigns delivery partner & records SLA timestamps.' },
+          { id:'P4', type:'process', x:425, y:295, w:155, h:70, title:'4.0 Replenish', sub:'Supplier PO Flow', desc:'Generates POs for low-stock SKUs & updates stock.' },
+          { id:'P5', type:'process', x:650, y:295, w:155, h:70, title:'5.0 Analytics', sub:'SLA & KPI Engine', desc:'Aggregates orders, stockouts & rider delivery logs.' },
+          { id:'D1', type:'store', x:200, y:165, w:150, h:46, title:'D1 Customers & Stores', sub:'Data Store', desc:'Customer profiles, zones & dark store metadata.' },
+          { id:'D3', type:'store', x:425, y:165, w:155, h:46, title:'D3 Orders & Items', sub:'Data Store', desc:'Order headers, statuses & SKU line items.' },
+          { id:'D4', type:'store', x:650, y:165, w:155, h:46, title:'D4 Store Inventory', sub:'Data Store', desc:'Real-time stock_qty & reorder thresholds.' },
+          { id:'D6', type:'store', x:820, y:165, w:125, h:46, title:'D6 Deliveries', sub:'Data Store', desc:'Rider dispatch, pickup & drop timestamps.' },
+          { id:'SUPP', type:'entity', x:200, y:305, w:130, h:50, title:'Supplier', sub:'Entity', desc:'Receives POs and ships replenishment stock.' },
+          { id:'MGR', type:'entity', x:830, y:305, w:115, h:50, title:'Ops Manager', sub:'Entity', desc:'Consumes executive SLA & stockout reports.' }
+        ],
+        edges: [
+          { from:'CUST', to:'P1', label:'Order', path:'M 150 66 L 200 66' },
+          { from:'P1', to:'D1', label:'Validate', path:'M 275 100 L 275 165' },
+          { from:'P1', to:'P2', label:'Order ID', path:'M 355 66 L 425 66' },
+          { from:'P2', to:'D3', label:'Read/Update', path:'M 502 100 L 502 165' },
+          { from:'P2', to:'D4', label:'Deduct Stock', path:'M 555 100 L 680 165' },
+          { from:'P2', to:'P3', label:'Packed', path:'M 580 66 L 650 66' },
+          { from:'P3', to:'D6', label:'Log SLA', path:'M 780 100 L 870 165' },
+          { from:'D4', to:'P4', label:'Low-Stock', path:'M 680 211 L 550 295' },
+          { from:'P4', to:'SUPP', label:'PO', path:'M 425 330 L 330 330' },
+          { from:'D3', to:'P5', label:'Orders', path:'M 550 211 L 680 295' },
+          { from:'D6', to:'P5', label:'Times', path:'M 870 211 L 775 295' },
+          { from:'P5', to:'MGR', label:'KPIs', path:'M 805 330 L 830 330' }
+        ]
+      },
+      2: {
+        w: 920, h: 320,
+        nodes: [
+          { id:'D3', type:'store', x:25, y:125, w:135, h:50, title:'D3 Orders', sub:'Data Store', desc:'Source of incoming order line items.' },
+          { id:'P21', type:'process', x:215, y:45, w:165, h:68, title:'2.1 Validate SKU', sub:'Check Availability', desc:'Verifies SKU stock_qty in dark store before picking.' },
+          { id:'P22', type:'process', x:455, y:45, w:165, h:68, title:'2.2 Reserve & Deduct', sub:'Atomic Update', desc:'Decrements stock_qty or flags partial cancellation.' },
+          { id:'P23', type:'process', x:455, y:195, w:165, h:68, title:'2.3 Generate Pick-List', sub:'Bin Sequence', desc:'Compiles aisle/bin sheet for Dark Store Staff.' },
+          { id:'P24', type:'process', x:705, y:45, w:165, h:68, title:'2.4 Low-Stock Alert', sub:'Reorder Trigger', desc:'Fires alert to 4.0 when stock_qty <= reorder_level.' },
+          { id:'D4', type:'store', x:215, y:205, w:155, h:48, title:'D4 Store Inventory', sub:'Data Store', desc:'Holds SKU stock_qty & reorder_level.' },
+          { id:'STAFF', type:'entity', x:705, y:203, w:160, h:52, title:'Dark Store Staff', sub:'Entity', desc:'Executes picking & confirms order packed.' }
+        ],
+        edges: [
+          { from:'D3', to:'P21', label:'Items', path:'M 160 140 L 215 85' },
+          { from:'D4', to:'P21', label:'Stock Qty', path:'M 295 205 L 295 113' },
+          { from:'P21', to:'P22', label:'Available', path:'M 380 79 L 455 79' },
+          { from:'P22', to:'D4', label:'New Qty', path:'M 455 102 L 370 212' },
+          { from:'P22', to:'P23', label:'Reserved', path:'M 537 113 L 537 195' },
+          { from:'P23', to:'STAFF', label:'Pick List', path:'M 620 229 L 705 229' },
+          { from:'P22', to:'P24', label:'Threshold', path:'M 620 79 L 705 79' }
+        ]
+      }
     };
+
     function renderDFD(lvl) {
-      const stage = document.getElementById('dfdStage');
-      stage.innerHTML = dfdData[lvl].map((n,i) =>
-        `<div class="dfd-node ${n.type}" onclick="selectDFD(${lvl},${i},this)">${n.name}</div>`
-      ).join('');
-      document.getElementById('dfdDetail').textContent = 'Click any node above to view its data flows and description.';
+      const d = dfdDiagrams[lvl];
+      const svg = `
+      <svg class="diagram" viewBox="0 0 ${d.w} ${d.h}" width="${d.w}" height="${d.h}">
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--line)"></path>
+          </marker>
+          <marker id="arrow-active" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,0 L8,4 L0,8 Z" fill="var(--line-active)"></path>
+          </marker>
+        </defs>
+        ${d.edges.map((e, i) => `
+          <g>
+            <path class="svg-edge dfd-edge" data-from="${e.from}" data-to="${e.to}" d="${e.path}" marker-end="url(#arrow)"></path>
+          </g>
+        `).join('')}
+        ${d.nodes.map(n => {
+          const rx = n.type === 'process' ? 18 : n.type === 'store' ? 2 : 6;
+          const cls = n.type === 'process' ? 'svg-box-proc' : n.type === 'store' ? 'svg-box-store' : 'svg-box-bg';
+          return `
+          <g class="svg-node dfd-node" data-id="${n.id}" onclick="selectDFD(${lvl},'${n.id}')">
+            <rect class="${cls}" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${rx}"></rect>
+            ${n.type === 'store' ? `<line x1="${n.x+10}" y1="${n.y}" x2="${n.x+10}" y2="${n.y+n.h}" stroke="var(--blinkit-yellow)" stroke-width="3"></line>` : ''}
+            <text class="svg-label" x="${n.x + n.w/2}" y="${n.y + n.h/2 - 3}" text-anchor="middle">${n.title}</text>
+            <text class="svg-sub" x="${n.x + n.w/2}" y="${n.y + n.h/2 + 13}" text-anchor="middle">${n.sub}</text>
+          </g>`;
+        }).join('')}
+      </svg>`;
+      document.getElementById('dfdScroll').innerHTML = svg;
+      document.getElementById('dfdDetail').textContent = 'Click any entity, process, or data store in the diagram to highlight its connected data flows.';
     }
-    window.selectDFD = (lvl, i, el) => {
-      document.querySelectorAll('.dfd-node').forEach(x => x.classList.remove('selected'));
-      el.classList.add('selected');
-      const n = dfdData[lvl][i];
-      document.getElementById('dfdDetail').innerHTML = `<strong>${n.name}</strong>: ${n.info}`;
+
+    window.selectDFD = (lvl, id) => {
+      const d = dfdDiagrams[lvl];
+      const node = d.nodes.find(x => x.id === id);
+      document.querySelectorAll('.dfd-node').forEach(el => el.classList.toggle('selected', el.dataset.id === id));
+      document.querySelectorAll('.dfd-edge').forEach(el => {
+        const hit = el.dataset.from === id || el.dataset.to === id;
+        el.classList.toggle('highlight', hit);
+        el.setAttribute('marker-end', hit ? 'url(#arrow-active)' : 'url(#arrow)');
+      });
+      const flows = d.edges.filter(e => e.from === id || e.to === id)
+        .map(e => `<li>${e.from} → ${e.to}: <strong>${e.label}</strong></li>`).join('');
+      document.getElementById('dfdDetail').innerHTML =
+        `<strong>${node.title} (${node.sub})</strong> — ${node.desc}<ul class="clean" style="margin-top:0.35rem;">${flows}</ul>`;
     };
+
     document.querySelectorAll('[data-dfd]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-dfd]').forEach(b => b.classList.remove('active'));
@@ -736,37 +696,73 @@ INSERT INTO orders (customer_id, store_id, order_ts, status, total_amount) VALUE
     });
     renderDFD(0);
 
-    // ERD Entities
-    const entities = [
-      { name:'delivery_zones', note:'Master', attrs:[['PK','zone_id INT'],['','zone_name UNIQUE'],['','city VARCHAR(50)']] },
-      { name:'dark_stores', note:'Master', attrs:[['PK','store_id INT'],['FK','zone_id INT'],['','store_name VARCHAR'],['','capacity_skus INT']] },
-      { name:'customers', note:'Master', attrs:[['PK','customer_id INT'],['FK','zone_id INT'],['','full_name, phone UNIQUE'],['','created_at DATE']] },
-      { name:'categories', note:'Lookup', attrs:[['PK','category_id INT'],['','category_name UNIQUE']] },
-      { name:'products', note:'Master', attrs:[['PK','product_id INT'],['FK','category_id INT'],['','sku_code UNIQUE'],['','current_price DEC']] },
-      { name:'store_inventory', note:'Bridge', attrs:[['PK/FK','store_id INT'],['PK/FK','product_id INT'],['','stock_qty >= 0'],['','reorder_level INT']] },
-      { name:'suppliers', note:'Master', attrs:[['PK','supplier_id INT'],['','supplier_name VARCHAR'],['','contact_email UNIQUE']] },
-      { name:'replenishment_orders', note:'Txn', attrs:[['PK','replen_id INT'],['FK','store_id, supplier_id, product_id'],['','qty_received > 0'],['','received_date DATE']] },
-      { name:'orders', note:'Txn', attrs:[['PK','order_id INT'],['FK','customer_id, store_id'],['','order_ts DATETIME'],['','status ENUM, total_amount']] },
-      { name:'order_items', note:'Bridge', attrs:[['PK/FK','order_id INT'],['PK/FK','product_id INT'],['','qty > 0'],['','unit_price_at_order DEC']] },
-      { name:'delivery_partners', note:'Master', attrs:[['PK','partner_id INT'],['','partner_name VARCHAR'],['','vehicle_type ENUM'],['','is_active BOOLEAN']] },
-      { name:'deliveries', note:'Txn', attrs:[['PK','delivery_id INT'],['FK','order_id UNIQUE, partner_id'],['','dispatched/picked/delivered_at'],['','rider_rating 1..5']] }
+    // ========= INTERACTIVE CROW'S FOOT ERD ENGINE =========
+    const erdNodes = [
+      { id:'delivery_zones', x:20, y:20, w:175, h:88, cols:['PK zone_id INT','zone_name UNIQUE','city VARCHAR(50)'] },
+      { id:'dark_stores', x:250, y:20, w:180, h:102, cols:['PK store_id INT','FK zone_id INT','store_name','capacity_skus > 0'] },
+      { id:'customers', x:20, y:165, w:175, h:112, cols:['PK customer_id INT','FK zone_id INT','full_name, phone','created_at DATE'] },
+      { id:'orders', x:250, y:175, w:180, h:124, cols:['PK order_id INT','FK customer_id','FK store_id','order_ts DATETIME','status, total_amount'] },
+      { id:'order_items', x:490, y:175, w:185, h:106, cols:['PK,FK order_id','PK,FK product_id','qty > 0','unit_price_at_order'] },
+      { id:'products', x:735, y:175, w:185, h:114, cols:['PK product_id INT','FK category_id','sku_code UNIQUE','product_name','current_price > 0'] },
+      { id:'categories', x:735, y:20, w:185, h:76, cols:['PK category_id INT','category_name UNIQUE'] },
+      { id:'store_inventory', x:490, y:20, w:185, h:106, cols:['PK,FK store_id','PK,FK product_id','stock_qty >= 0','reorder_level >= 0'] },
+      { id:'suppliers', x:735, y:345, w:185, h:88, cols:['PK supplier_id INT','supplier_name','contact_email UNIQUE'] },
+      { id:'replenishment_orders', x:490, y:345, w:185, h:122, cols:['PK replen_id INT','FK store_id','FK supplier_id','FK product_id','qty_received, date'] },
+      { id:'deliveries', x:250, y:350, w:180, h:122, cols:['PK delivery_id INT','FK order_id UNIQUE','FK partner_id','dispatched/picked','delivered_at, rating'] },
+      { id:'delivery_partners', x:20, y:350, w:175, h:102, cols:['PK partner_id INT','partner_name','vehicle_type ENUM','is_active BOOLEAN'] }
     ];
-    document.getElementById('erdGrid').innerHTML = entities.map((e,idx) => `
-      <div class="entity-box" onclick="selectEntity(${idx},this)">
-        <div class="entity-head">${e.name} <span class="badge">${e.note}</span></div>
-        ${e.attrs.map(a => `<div class="attr"><span>${a[1]}</span>${a[0] ? `<span class="badge ${a[0].includes('FK')?'fk':'pk'}">${a[0]}</span>`:''}</div>`).join('')}
-      </div>`).join('');
-    window.selectEntity = (i, el) => {
-      document.querySelectorAll('.entity-box').forEach(x => x.classList.remove('selected'));
-      el.classList.add('selected');
-      const e = entities[i];
-      document.getElementById('erdDetail').innerHTML = `<h3>Table: <code>${e.name}</code> (${e.note})</h3><ul class="clean">${e.attrs.map(a => `<li><strong>${a[0] || 'ATTR'}:</strong> ${a[1]}</li>`).join('')}</ul>`;
+
+    const erdEdges = [
+      { from:'delivery_zones', to:'dark_stores', label:'1 : M (contains)', path:'M 195 62 L 250 62', c1:'||', c2:'|<' },
+      { from:'delivery_zones', to:'customers', label:'1 : M (serves)', path:'M 105 108 L 105 165', c1:'||', c2:'o<' },
+      { from:'customers', to:'orders', label:'1 : M (places)', path:'M 195 225 L 250 225', c1:'||', c2:'o<' },
+      { from:'dark_stores', to:'orders', label:'1 : M (fulfills)', path:'M 340 122 L 340 175', c1:'||', c2:'o<' },
+      { from:'orders', to:'order_items', label:'1 : M (includes)', path:'M 430 228 L 490 228', c1:'||', c2:'|<' },
+      { from:'products', to:'order_items', label:'1 : M (listed in)', path:'M 735 228 L 675 228', c1:'||', c2:'o<' },
+      { from:'categories', to:'products', label:'1 : M (classifies)', path:'M 827 96 L 827 175', c1:'||', c2:'|<' },
+      { from:'dark_stores', to:'store_inventory', label:'1 : M (stocks)', path:'M 430 68 L 490 68', c1:'||', c2:'o<' },
+      { from:'products', to:'store_inventory', label:'1 : M (stored as)', path:'M 735 200 L 705 200 L 705 70 L 675 70', c1:'||', c2:'o<' },
+      { from:'suppliers', to:'replenishment_orders', label:'1 : M (ships)', path:'M 735 390 L 675 390', c1:'||', c2:'o<' },
+      { from:'products', to:'replenishment_orders', label:'1 : M (restocked)', path:'M 760 289 L 760 320 L 585 320 L 585 345', c1:'||', c2:'o<' },
+      { from:'dark_stores', to:'replenishment_orders', label:'1 : M (receives)', path:'M 430 108 L 460 108 L 460 390 L 490 390', c1:'||', c2:'o<' },
+      { from:'orders', to:'deliveries', label:'1 : 0..1 (dispatched)', path:'M 340 299 L 340 350', c1:'||', c2:'o|' },
+      { from:'delivery_partners', to:'deliveries', label:'1 : M (executes)', path:'M 195 400 L 250 400', c1:'||', c2:'o<' }
+    ];
+
+    function renderERD() {
+      const svg = `
+      <svg class="diagram" viewBox="0 0 950 495" width="950" height="495">
+        ${erdEdges.map(e => `<path class="svg-edge erd-edge" data-from="${e.from}" data-to="${e.to}" d="${e.path}"></path>`).join('')}
+        ${erdNodes.map(n => `
+          <g class="svg-node erd-node" data-id="${n.id}" onclick="selectERD('${n.id}')">
+            <rect class="svg-box-bg" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="7"></rect>
+            <rect class="svg-box-head" x="${n.x}" y="${n.y}" width="${n.w}" height="24" rx="6"></rect>
+            <rect class="svg-box-head" x="${n.x}" y="${n.y+16}" width="${n.w}" height="8"></rect>
+            <text class="svg-head-text" x="${n.x + n.w/2}" y="${n.y + 16}" text-anchor="middle">${n.id}</text>
+            ${n.cols.map((c,i) => `<text class="svg-sub" x="${n.x+10}" y="${n.y+42+i*16}">${c}</text>`).join('')}
+          </g>
+        `).join('')}
+      </svg>`;
+      document.getElementById('erdScroll').innerHTML = svg;
+    }
+
+    window.selectERD = (id) => {
+      const n = erdNodes.find(x => x.id === id);
+      document.querySelectorAll('.erd-node').forEach(el => el.classList.toggle('selected', el.dataset.id === id));
+      document.querySelectorAll('.erd-edge').forEach(el => {
+        el.classList.toggle('highlight', el.dataset.from === id || el.dataset.to === id);
+      });
+      const rels = erdEdges.filter(e => e.from === id || e.to === id)
+        .map(e => `<li><code>${e.from}</code> [${e.c1}] — <strong>${e.label}</strong> — [${e.c2}] <code>${e.to}</code></li>`).join('');
+      document.getElementById('erdDetail').innerHTML =
+        `<strong>Table: <code>${n.id}</code></strong> &nbsp;|&nbsp; Columns: ${n.cols.map(c => `<code>${c}</code>`).join(', ')}<ul class="clean" style="margin-top:0.4rem;">${rels}</ul>`;
     };
+    renderERD();
 
     // Normalization Stepper
     const normSteps = {
       unf: `<h3>Unnormalized Form (UNF) — Raw Order Invoice</h3>
-            <p style="font-size:0.88rem;margin-bottom:0.5rem;">Repeating groups inside a single row (<code>product_list</code>, <code>qty_list</code>) cause update anomalies and make SKU stock tracking impossible.</p>
+            <p style="font-size:0.88rem;margin-bottom:0.5rem;">Repeating groups inside a single row (<code>product_list</code>, <code>qty_list</code>) cause update anomalies.</p>
             <div class="table-wrap"><table><thead><tr><th>order_id</th><th>customer_name</th><th>store_name</th><th>product_list</th><th>qty_list</th><th>total</th></tr></thead>
             <tbody><tr><td>501</td><td>Aarav</td><td>Indiranagar</td><td>Milk, Bananas</td><td>2, 1</td><td>181.00</td></tr></tbody></table></div>`,
       '1nf': `<h3>First Normal Form (1NF) — Atomic Values</h3>
@@ -775,84 +771,36 @@ INSERT INTO orders (customer_id, store_id, order_ts, status, total_amount) VALUE
               <tbody><tr><td>501</td><td>1</td><td>Aarav</td><td>Indiranagar</td><td>Milk 1L</td><td>2</td><td>68.00</td></tr>
               <tr><td>501</td><td>2</td><td>Aarav</td><td>Indiranagar</td><td>Bananas</td><td>1</td><td>45.00</td></tr></tbody></table></div>`,
       '2nf': `<h3>Second Normal Form (2NF) — Partial Dependencies Removed</h3>
-              <p style="font-size:0.88rem;margin-bottom:0.5rem;"><code>customer_name</code> &amp; <code>store_name</code> depend only on <code>order_id</code>; <code>product_name</code> depends only on <code>product_id</code>. Split into <code>orders</code>, <code>products</code>, and <code>order_items</code>.</p>`,
+              <p style="font-size:0.88rem;"><code>customer_name</code> &amp; <code>store_name</code> depend only on <code>order_id</code>; <code>product_name</code> depends only on <code>product_id</code>. Split into <code>orders</code>, <code>products</code>, and <code>order_items</code>.</p>`,
       '3nf': `<h3>Third Normal Form (3NF) — Transitive Dependencies Removed</h3>
-              <p style="font-size:0.88rem;"><code>city</code> depends on <code>zone_id</code> (not <code>store_id</code>); <code>category_name</code> depends on <code>category_id</code> (not <code>product_id</code>). Final schema has zero update, insertion, or deletion anomalies across all 12 tables.</p>`
+              <p style="font-size:0.88rem;"><code>city</code> depends on <code>zone_id</code> (not <code>store_id</code>); <code>category_name</code> depends on <code>category_id</code> (not <code>product_id</code>). Final schema satisfies 3NF across all 12 tables.</p>`
     };
-    function renderNorm(k) { document.getElementById('normContent').innerHTML = normSteps[k]; }
     document.querySelectorAll('[data-norm]').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('[data-norm]').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        renderNorm(btn.dataset.norm);
+        document.getElementById('normContent').innerHTML = normSteps[btn.dataset.norm];
       });
     });
-    renderNorm('unf');
+    document.getElementById('normContent').innerHTML = normSteps.unf;
 
     // 10 SQL Queries
     const queries = [
-      { title:'1. Low-Stock Alert per Dark Store', tag:'INNER JOIN + WHERE', insight:'Flags SKUs needing immediate supplier replenishment.', sql:`SELECT ds.store_name, p.product_name, si.stock_qty, si.reorder_level
-FROM store_inventory si
-INNER JOIN dark_stores ds ON si.store_id = ds.store_id
-INNER JOIN products p ON si.product_id = p.product_id
-WHERE si.stock_qty <= si.reorder_level;` },
-      { title:'2. Inactive Customers with Zero Orders', tag:'LEFT JOIN Anti-Join', insight:'Identifies newly registered users for targeted win-back coupons.', sql:`SELECT c.customer_id, c.full_name, c.created_at
-FROM customers c
-LEFT JOIN orders o ON c.customer_id = o.customer_id
-WHERE o.order_id IS NULL;` },
-      { title:'3. Store Revenue & Cancellation Rate', tag:'GROUP BY + CASE', insight:'Compares store fulfillment reliability vs. net revenue.', sql:`SELECT ds.store_name,
-  COUNT(o.order_id) AS total_orders,
-  SUM(CASE WHEN o.status='Delivered' THEN o.total_amount ELSE 0 END) AS net_revenue,
-  ROUND(100.0 * SUM(CASE WHEN o.status='Cancelled' THEN 1 ELSE 0 END) / COUNT(*), 2) AS cancel_pct
-FROM dark_stores ds
-JOIN orders o ON ds.store_id = o.store_id
-GROUP BY ds.store_name;` },
-      { title:'4. 10-Minute SLA Breach Attribution', tag:'TIMESTAMPDIFF', insight:'Separates rider transit time from store pickup wait time.', sql:`SELECT d.delivery_id, ds.store_name,
-  TIMESTAMPDIFF(MINUTE, d.dispatched_at, d.picked_up_at) AS pickup_wait_mins,
-  TIMESTAMPDIFF(MINUTE, d.picked_up_at, d.delivered_at) AS transit_mins
-FROM deliveries d
-JOIN orders o ON d.order_id = o.order_id
-JOIN dark_stores ds ON o.store_id = ds.store_id
-WHERE d.delivered_at IS NOT NULL
-  AND TIMESTAMPDIFF(MINUTE, d.dispatched_at, d.delivered_at) > 10;` },
-      { title:'5. Top-Performing Delivery Partners', tag:'GROUP BY + HAVING', insight:'Ranks active riders with >= 1 completed delivery.', sql:`SELECT dp.partner_name, dp.vehicle_type,
-  COUNT(d.delivery_id) AS trips, ROUND(AVG(d.rider_rating), 2) AS avg_rating
-FROM delivery_partners dp
-JOIN deliveries d ON dp.partner_id = d.partner_id
-GROUP BY dp.partner_id, dp.partner_name, dp.vehicle_type
-HAVING COUNT(d.delivery_id) >= 1
-ORDER BY avg_rating DESC;` },
-      { title:'6. Unified Contact Directory (Customers + Suppliers)', tag:'UNION', insight:'Demonstrates set operator combining distinct stakeholder contacts.', sql:`SELECT full_name AS name, 'Customer' AS role FROM customers
-UNION
-SELECT supplier_name AS name, 'Supplier' AS role FROM suppliers;` },
-      { title:'7. Category Revenue Contribution', tag:'Multi-Table JOIN', insight:'Shows which product categories drive gross order value.', sql:`SELECT c.category_name, SUM(oi.qty * oi.unit_price_at_order) AS category_revenue
-FROM order_items oi
-JOIN products p ON oi.product_id = p.product_id
-JOIN categories c ON p.category_id = c.category_id
-JOIN orders o ON oi.order_id = o.order_id
-WHERE o.status = 'Delivered'
-GROUP BY c.category_name
-ORDER BY category_revenue DESC;` },
-      { title:'8. Products Never Ordered', tag:'Subquery / NOT IN', insight:'Identifies dead stock candidates across dark stores.', sql:`SELECT product_id, sku_code, product_name
-FROM products
-WHERE product_id NOT IN (SELECT DISTINCT product_id FROM order_items);` },
-      { title:'9. Monthly Order Volume Trend', tag:'DATE_FORMAT', insight:'Tracks order growth across months for capacity planning.', sql:`SELECT DATE_FORMAT(order_ts, '%Y-%m') AS order_month,
-  COUNT(*) AS total_orders, SUM(total_amount) AS gross_value
-FROM orders
-GROUP BY order_month
-ORDER BY order_month;` },
-      { title:'10. Supplier Replenishment Volume', tag:'GROUP BY + ORDER BY', insight:'Highlights key vendor dependencies per dark store.', sql:`SELECT s.supplier_name, ds.store_name, SUM(r.qty_received) AS total_units
-FROM replenishment_orders r
-JOIN suppliers s ON r.supplier_id = s.supplier_id
-JOIN dark_stores ds ON r.store_id = ds.store_id
-GROUP BY s.supplier_name, ds.store_name
-ORDER BY total_units DESC;` }
+      { title:'1. Low-Stock Alert per Dark Store', tag:'INNER JOIN + WHERE', insight:'Flags SKUs needing immediate supplier replenishment.', sql:`SELECT ds.store_name, p.product_name, si.stock_qty, si.reorder_level\nFROM store_inventory si\nINNER JOIN dark_stores ds ON si.store_id = ds.store_id\nINNER JOIN products p ON si.product_id = p.product_id\nWHERE si.stock_qty <= si.reorder_level;` },
+      { title:'2. Inactive Customers with Zero Orders', tag:'LEFT JOIN Anti-Join', insight:'Identifies newly registered users for targeted win-back coupons.', sql:`SELECT c.customer_id, c.full_name, c.created_at\nFROM customers c\nLEFT JOIN orders o ON c.customer_id = o.customer_id\nWHERE o.order_id IS NULL;` },
+      { title:'3. Store Revenue & Cancellation Rate', tag:'GROUP BY + CASE', insight:'Compares store fulfillment reliability vs. net revenue.', sql:`SELECT ds.store_name, COUNT(o.order_id) AS total_orders,\n  SUM(CASE WHEN o.status='Delivered' THEN o.total_amount ELSE 0 END) AS net_revenue,\n  ROUND(100.0 * SUM(CASE WHEN o.status='Cancelled' THEN 1 ELSE 0 END) / COUNT(*), 2) AS cancel_pct\nFROM dark_stores ds\nJOIN orders o ON ds.store_id = o.store_id\nGROUP BY ds.store_name;` },
+      { title:'4. 10-Minute SLA Breach Attribution', tag:'TIMESTAMPDIFF', insight:'Separates rider transit time from store pickup wait time.', sql:`SELECT d.delivery_id, ds.store_name,\n  TIMESTAMPDIFF(MINUTE, d.dispatched_at, d.picked_up_at) AS pickup_wait_mins,\n  TIMESTAMPDIFF(MINUTE, d.picked_up_at, d.delivered_at) AS transit_mins\nFROM deliveries d\nJOIN orders o ON d.order_id = o.order_id\nJOIN dark_stores ds ON o.store_id = ds.store_id\nWHERE d.delivered_at IS NOT NULL\n  AND TIMESTAMPDIFF(MINUTE, d.dispatched_at, d.delivered_at) > 10;` },
+      { title:'5. Top-Performing Delivery Partners', tag:'GROUP BY + HAVING', insight:'Ranks active riders with >= 1 completed delivery.', sql:`SELECT dp.partner_name, dp.vehicle_type,\n  COUNT(d.delivery_id) AS trips, ROUND(AVG(d.rider_rating), 2) AS avg_rating\nFROM delivery_partners dp\nJOIN deliveries d ON dp.partner_id = d.partner_id\nGROUP BY dp.partner_id, dp.partner_name, dp.vehicle_type\nHAVING COUNT(d.delivery_id) >= 1\nORDER BY avg_rating DESC;` },
+      { title:'6. Unified Contact Directory', tag:'UNION', insight:'Combines distinct Customer and Supplier stakeholder records.', sql:`SELECT full_name AS name, 'Customer' AS role FROM customers\nUNION\nSELECT supplier_name AS name, 'Supplier' AS role FROM suppliers;` },
+      { title:'7. Category Revenue Contribution', tag:'Multi-Table JOIN', insight:'Shows which product categories drive gross order value.', sql:`SELECT c.category_name, SUM(oi.qty * oi.unit_price_at_order) AS category_revenue\nFROM order_items oi\nJOIN products p ON oi.product_id = p.product_id\nJOIN categories c ON p.category_id = c.category_id\nJOIN orders o ON oi.order_id = o.order_id\nWHERE o.status = 'Delivered'\nGROUP BY c.category_name\nORDER BY category_revenue DESC;` },
+      { title:'8. Products Never Ordered', tag:'Subquery / NOT IN', insight:'Identifies dead stock candidates across dark stores.', sql:`SELECT product_id, sku_code, product_name\nFROM products\nWHERE product_id NOT IN (SELECT DISTINCT product_id FROM order_items);` },
+      { title:'9. Monthly Order Volume Trend', tag:'DATE_FORMAT', insight:'Tracks order growth across months for capacity planning.', sql:`SELECT DATE_FORMAT(order_ts, '%Y-%m') AS order_month,\n  COUNT(*) AS total_orders, SUM(total_amount) AS gross_value\nFROM orders\nGROUP BY order_month\nORDER BY order_month;` },
+      { title:'10. Supplier Replenishment Volume', tag:'GROUP BY + ORDER BY', insight:'Highlights key vendor dependencies per dark store.', sql:`SELECT s.supplier_name, ds.store_name, SUM(r.qty_received) AS total_units\nFROM replenishment_orders r\nJOIN suppliers s ON r.supplier_id = s.supplier_id\nJOIN dark_stores ds ON r.store_id = ds.store_id\nGROUP BY s.supplier_name, ds.store_name\nORDER BY total_units DESC;` }
     ];
     document.getElementById('sqlList').innerHTML = queries.map((q,i) => `
       <div class="card" style="margin-bottom:0.85rem;">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.4rem;">
-          <strong>${q.title}</strong>
-          <span class="badge">${q.tag}</span>
+          <strong>${q.title}</strong><span class="badge">${q.tag}</span>
         </div>
         <p style="font-size:0.83rem;color:var(--text-muted);margin:0.3rem 0;">${q.insight}</p>
         <div class="code-wrap">
@@ -861,9 +809,7 @@ ORDER BY total_units DESC;` }
         </div>
       </div>`).join('');
 
-    window.copyCode = (id) => {
-      navigator.clipboard.writeText(document.getElementById(id).innerText);
-    };
+    window.copyCode = (id) => navigator.clipboard.writeText(document.getElementById(id).innerText);
   </script>
 </body>
 </html>
