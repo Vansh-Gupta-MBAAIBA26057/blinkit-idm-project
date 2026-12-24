@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blinkit DBMS Capstone | Interactive Project Showcase</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            blinkit: {
+              yellow: '#F8CB46',
+              yellowDark: '#E5B731',
+              green: '#0C831F',
+              greenLight: '#E8F5EA',
+              charcoal: '#1F2937',
+              slate: '#4B5563',
+              surface: '#F7F8FA',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #F7F8FA;
+      color: #1F2937;
+    }
+    .tab-active {
+      background-color: #1F2937;
+      color: #F8CB46;
+      box-shadow: 0 4px 12px rgba(31, 41, 55, 0.15);
+    }
+    .dfd-node {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dfd-node:hover rect, .dfd-node:hover circle, .dfd-node:hover path {
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.12));
+    }
+    .erd-node {
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .erd-node:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+    }
+    .erd-selected {
+      border-color: #0C831F !important;
+      box-shadow: 0 0 0 3px rgba(12, 131, 31, 0.2) !important;
+    }
+    /* Custom scrollbar for code blocks and tables */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3F4F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D1D5DB;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9CA3AF;
+    }
+    .fade-in {
+      animation: fadeIn 0.25s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-white border-b border-gray-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Blinkit-inspired geometric logo mark -->
+        <div class="w-10 h-10 rounded-xl bg-blinkit-yellow flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6 text-blinkit-charcoal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center flex-wrap gap-2">
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-blinkit-charcoal leading-tight">
+              blink<span class="text-blinkit-green">it</span> <span class="font-semibold text-gray-500 text-sm sm:text-base">| Dark Store DBMS</span>
+            </h1>
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blinkit-greenLight text-blinkit-green border border-green-200">
+              <span class="w-1.5 h-1.5 rounded-full bg-blinkit-green"></span>
+              IDM DBMS Capstone Prototype • Group Project
+            </span>
+          </div>
+          <p class="text-xs text-gray-500 hidden sm:block">Dark Store Inventory, Order Fulfilment & Operational Analytics</p>
+        </div>
+      </div>
+
+      <!-- Quick Status / Actions -->
+      <div class="flex items-center gap-2 self-start sm:self-center">
+        <span class="text-xs font-medium px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+          MBA Year 1 • 25% Capstone
+        </span>
+      </div>
+    </div>
+
+    <!-- RESPONSIVE TAB NAVIGATION -->
+    <div class="bg-gray-50 border-t border-gray-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 overflow-x-auto no-scrollbar">
+        <nav id="mainNav" class="flex items-center gap-1.5 py-2 min-w-max" aria-label="Project sections">
+          <button data-tab="overview" class="nav-btn tab-active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center gap-1.5">
+            <span>1.</span> Overview & Context
+          </button>
+          <button data-tab="rules" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:bg-gray-200/70 transition flex items-center gap-1.5">
+            <span>2.</span> Business Rules & Dictionary
+          </button>
+          <button data-tab="dfd" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:bg-gray-200/70 transition flex items-center gap-1.5">
+            <span>3.</span> Interactive DFD Explorer
+          </button>
+          <button data-tab="erd" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:bg-gray-200/70 transition flex items-center gap-1.5">
+            <span>4.</span> Crow's Foot ERD (10 Tables)
+          </button>
+          <button data-tab="norm" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:bg-gray-200/70 transition flex items-center gap-1.5">
+            <span>5.</span> Normalization Stepper
+          </button>
+          <button data-tab="sql" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold text-gray-600 hover:bg-gray-200/70 transition flex items-center gap-1.5">
+            <span>6.</span> SQL & Analytics Preview
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- ========================================================= -->
+    <!-- SECTION 1: OVERVIEW & CONTEXT                             -->
+    <!-- ========================================================= -->
+    <section id="tab-overview" class="tab-panel fade-in space-y-6">
+      <!-- Problem Statement Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-blinkit-charcoal text-white p-6 sm:p-8 shadow-lg">
+        <div class="absolute -right-12 -top-12 w-56 h-56 rounded-full bg-blinkit-yellow/20 blur-2xl pointer-events-none"></div>
+        <div class="absolute right-8 bottom-4 opacity-10 hidden md:block">
+          <svg class="w-32 h-32" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div class="relative z-10 max-w-4xl">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blinkit-yellow text-blinkit-charcoal text-xs font-extrabold uppercase tracking-wider mb-3">
+            Problem Statement (50 Words)
+          </div>
+          <p class="text-base sm:text-xl font-medium leading-relaxed text-gray-100">
+            “Blinkit’s hyperlocal dark stores face real-time inventory mismatches, stockouts, and rider dispatch bottlenecks, causing order cancellations and missed 10-minute delivery SLAs. This project designs a normalized relational database to track SKU stock, order fulfillment, and rider efficiency, enabling managers to optimize replenishment and minimize turnaround times.”
+          </p>
+        </div>
+      </div>
+
+      <!-- Organization Overview + Quick Stats -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="p-2 rounded-xl bg-amber-100 text-amber-800">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            </span>
+            <h2 class="text-lg font-bold text-blinkit-charcoal">Organization Overview</h2>
+          </div>
+          <p class="text-sm sm:text-base text-gray-600 leading-relaxed">
+            <strong>Blinkit</strong> operates on a quick-commerce (q-commerce) hyperlocal delivery model, promising ultra-fast (10-to-15 minute) delivery of groceries and daily essentials. Instead of centralized warehouses, Blinkit relies on a network of micro-fulfillment centers known as <span class="font-semibold text-blinkit-charcoal">Dark Stores</span>, strategically positioned within high-density residential zones to shrink last-mile transit to mere minutes.
+          </p>
+          <div class="mt-4 pt-4 border-t border-gray-100 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+            <div class="p-3 rounded-xl bg-blinkit-surface">
+              <div class="text-xl font-extrabold text-blinkit-green">10–15m</div>
+              <div class="text-[11px] font-medium text-gray-500 uppercase">Target SLA</div>
+            </div>
+            <div class="p-3 rounded-xl bg-blinkit-surface">
+              <div class="text-xl font-extrabold text-blinkit-charcoal">10</div>
+              <div class="text-[11px] font-medium text-gray-500 uppercase">Core Tables</div>
+            </div>
+            <div class="p-3 rounded-xl bg-blinkit-surface">
+              <div class="text-xl font-extrabold text-blinkit-charcoal">3NF</div>
+              <div class="text-[11px] font-medium text-gray-500 uppercase">Target Schema</div>
+            </div>
+            <div class="p-3 rounded-xl bg-blinkit-surface">
+              <div class="text-xl font-extrabold text-amber-600">MySQL</div>
+              <div class="text-[11px] font-medium text-gray-500 uppercase">Live DBMS</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Managerial Decisions -->
+        <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="p-2 rounded-xl bg-green-100 text-blinkit-green">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+              </span>
+              <h2 class="text-lg font-bold text-blinkit-charcoal">Managerial Decisions</h2>
+            </div>
+            <ul class="space-y-2.5 text-sm text-gray-600">
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 w-2 h-2 rounded-full bg-blinkit-green shrink-0"></span>
+                <span><strong>Inventory Optimization:</strong> High stockout SKUs per dark store & dynamic reorder levels.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 w-2 h-2 rounded-full bg-blinkit-yellow shrink-0"></span>
+                <span><strong>SLA & Bottleneck Diagnostics:</strong> Store picking delays vs. rider transit delays by zone.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 w-2 h-2 rounded-full bg-blinkit-green shrink-0"></span>
+                <span><strong>Rider Utilization & Payouts:</strong> Top SLA performers & peak-hour rider shortages.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 w-2 h-2 rounded-full bg-blinkit-yellow shrink-0"></span>
+                <span><strong>Store & Category Profitability:</strong> Highest net revenue & lowest cancellation rates.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Operational Pain Points -->
+      <div>
+        <h2 class="text-base sm:text-lg font-bold text-blinkit-charcoal mb-3 flex items-center gap-2">
+          Operational Pain Points
+          <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-700 border border-red-200">4 Core Issues</span>
+        </h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm hover:border-amber-300 transition">
+            <div class="w-9 h-9 rounded-xl bg-red-50 text-red-600 flex items-center justify-center font-bold text-sm mb-3">01</div>
+            <h3 class="font-bold text-sm text-blinkit-charcoal mb-1.5">Phantom Inventory & Stockouts</h3>
+            <p class="text-xs text-gray-600 leading-relaxed">High velocity of orders creates lag between physical shelf depletion and system stock, leading to last-minute cancellations.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm hover:border-amber-300 transition">
+            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold text-sm mb-3">02</div>
+            <h3 class="font-bold text-sm text-blinkit-charcoal mb-1.5">Sub-Optimal Replenishment</h3>
+            <p class="text-xs text-gray-600 leading-relaxed">Inconsistent forecasting across dark stores causes overstocking of perishables (wastage) and understocking of fast-moving SKUs.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm hover:border-amber-300 transition">
+            <div class="w-9 h-9 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center font-bold text-sm mb-3">03</div>
+            <h3 class="font-bold text-sm text-blinkit-charcoal mb-1.5">Dispatch & SLA Bottlenecks</h3>
+            <p class="text-xs text-gray-600 leading-relaxed">Delays in dark-store picking/packing or poor rider-to-order matching cause breaches in the strict 10-minute delivery SLA.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-gray-200 p-5 shadow-sm hover:border-amber-300 transition">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-sm mb-3">04</div>
+            <h3 class="font-bold text-sm text-blinkit-charcoal mb-1.5">Lack of Granular Attribution</h3>
+            <p class="text-xs text-gray-600 leading-relaxed">Without unified relational tracking, managers cannot isolate whether delays originate inside the store or during last-mile transit.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 Primary Stakeholders -->
+      <div>
+        <h2 class="text-base sm:text-lg font-bold text-blinkit-charcoal mb-3">Primary Stakeholders</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-1.5 shadow-sm">
+            <span class="text-lg">🛒</span>
+            <h3 class="font-bold text-sm">Customers</h3>
+            <p class="text-xs text-gray-500">Place hyperlocal orders, track live delivery status, and rate order fulfillment.</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-1.5 shadow-sm">
+            <span class="text-lg">🏬</span>
+            <h3 class="font-bold text-sm">Dark Store Staff</h3>
+            <p class="text-xs text-gray-500">Manage SKU stock, receive supplier restocks, and pick/pack orders rapidly.</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-1.5 shadow-sm">
+            <span class="text-lg">🛵</span>
+            <h3 class="font-bold text-sm">Delivery Partners</h3>
+            <p class="text-xs text-gray-500">Accept dispatches, pick up packed bags, and complete last-mile drop-offs.</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-1.5 shadow-sm">
+            <span class="text-lg">🚚</span>
+            <h3 class="font-bold text-sm">Suppliers / Vendors</h3>
+            <p class="text-xs text-gray-500">Fulfill bulk replenishment purchase orders to restock hyperlocal dark stores.</p>
+          </div>
+          <div class="bg-white rounded-xl border border-gray-200 p-4 flex flex-col gap-1.5 shadow-sm">
+            <span class="text-lg">📊</span>
+            <h3 class="font-bold text-sm">Ops Analysts</h3>
+            <p class="text-xs text-gray-500">Monitor profitability, SLA adherence, stockout rates, and rider turnaround.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Core Transaction Flows Toggle -->
+      <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div>
+            <h2 class="text-lg font-bold text-blinkit-charcoal">Core Transaction Flows</h2>
+            <p class="text-xs text-gray-500">Toggle between the two primary operational lifecycles modeled by the database.</p>
+          </div>
+          <div class="inline-flex p-1 rounded-xl bg-gray-100 border border-gray-200 self-start">
+            <button id="flowBtn1" class="flow-toggle px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blinkit-yellow text-blinkit-charcoal shadow-sm transition">
+              1. Customer Order & Fulfillment
+            </button>
+            <button id="flowBtn2" class="flow-toggle px-3.5 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 transition">
+              2. Inventory Replenishment
+            </button>
+          </div>
+        </div>
+
+        <!-- Flow 1 Timeline -->
+        <div id="flowPanel1" class="grid grid-cols-1 md:grid-cols-6 gap-3">
+          <div class="relative p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Step 1</span>
+            <h4 class="font-bold text-sm text-blinkit-charcoal mt-1">Order Placed</h4>
+            <p class="text-xs text-gray-600 mt-1">Customer submits SKU cart & payment mode via app.</p>
+          </div>
+          <div class="relative p-4 rounded-xl bg-gray-50 border border-gray-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Step 2</span>
+            <h4 class="font-bold text-sm text-blinkit-charcoal mt-1">Store Routing</h4>
+            <p class="text-xs text-gray-600 mt-1">System maps customer zone to nearest active Dark Store.</p>
+          </div>
+          <div class="relative p-4 rounded-xl bg-gray-50 border border-gray-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Step 3</span>
+            <h4 class="font-bold text-sm text-blinkit-charcoal mt-1">Stock Deduction</h4>
+            <p class="text-xs text-gray-600 mt-1">Real-time inventory verified & decremented atomically.</p>
+          </div>
+          <div class="relative p-4 rounded-xl bg-gray-50 border border-gray-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Step 4</span>
+            <h4 class="font-bold text-sm text-blinkit-charcoal mt-1">Pick & Pack</h4>
+            <p class="text-xs text-gray-600 mt-1">Dark store picker gathers SKUs from bins & bags order.</p>
+          </div>
+          <div class="relative p-4 rounded-xl bg-gray-50 border border-gray-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Step 5</span>
+            <h4 class="font-bold text-sm text-blinkit-charcoal mt-1">Rider Dispatch</h4>
+            <p class="text-xs text-gray-600 mt-1">Available delivery partner assigned & pickup logged.</p>
+          </div>
+          <div class="relative p-4 rounded-xl bg-blinkit-greenLight border border-green-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-blinkit-green">Step 6</span>
+            <h4 class="font-bold text-sm text-blinkit-charcoal mt-1">Delivered</h4>
+            <p class="text-xs text-gray-600 mt-1">Drop-off timestamp saved; SLA adherence calculated.</p>
+          </div>
+        </div>
+
+        <!-- Flow 2 Timeline -->
+        <div id="flowPanel2" class="hidden grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-800">Step 1</span>
+            <h4 class="font-bold text-sm text-blinkit-charcoal mt-1">Threshold Breach</h4>
+            <p class="text-xs text-gray-600 mt-1">Store SKU `stock_qty` drops to or below `reorder_level` after order deduction.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Step 2</span>
+            <h4 class="font-bold text-sm text-blinkit-charcoal mt-1">PO Raised</h4>
+            <p class="text-xs text-gray-600 mt-1">Dark Store Manager creates a Replenishment Purchase Order for the assigned Supplier.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-gray-500">Step 3</span>
+            <h4 class="font-bold text-sm text-blinkit-charcoal mt-1">Bulk Delivery</h4>
+            <p class="text-xs text-gray-600 mt-1">Supplier delivers shipment manifest & goods directly to the Dark Store receiving bay.</p>
+          </div>
+          <div class="p-4 rounded-xl bg-blinkit-greenLight border border-green-200">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-blinkit-green">Step 4</span>
+            <h4 class="font-bold text-sm text-blinkit-charcoal mt-1">Stock Incremented</h4>
+            <p class="text-xs text-gray-600 mt-1">Received quantities are logged in `Replenishment_Order` and added to `Store_Inventory`.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 2: BUSINESS RULES & DATA DICTIONARY               -->
+    <!-- ========================================================= -->
+    <section id="tab-rules" class="tab-panel hidden fade-in space-y-6">
+      <!-- Business Rules Card -->
+      <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-blinkit-charcoal">10 Testable Business Rules</h2>
+            <p class="text-xs text-gray-500">Directly govern entities, cardinalities, optionality, and SQL CHECK/ENUM constraints.</p>
+          </div>
+          <!-- Search & Filter -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="ruleSearch" type="text" placeholder="Search rules (e.g., M:N, ENUM, Order)..." class="px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blinkit-yellow w-full sm:w-64" />
+            <select id="ruleFilter" class="px-3 py-2 text-xs sm:text-sm rounded-xl border border-gray-300 bg-white focus:outline-none focus:ring-2 focus:ring-blinkit-yellow">
+              <option value="all">All Categories</option>
+              <option value="1:N">1:N Relationships</option>
+              <option value="M:N">M:N Bridge Rules</option>
+              <option value="1:1">1:1 Optionality</option>
+              <option value="Validation">Validation & Constraints</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="rulesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </div>
+
+      <!-- Data Dictionary Table -->
+      <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-blinkit-charcoal">DFD Data Dictionary</h2>
+            <p class="text-xs text-gray-500">Structured definition of all Data Stores (D1–D7) and major Data Flows (DF-01 to DF-04).</p>
+          </div>
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700 self-start">11 Entries</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-gray-200">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-blinkit-charcoal text-white">
+              <tr>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap">ID</th>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap">Type</th>
+                <th class="px-4 py-3 font-semibold whitespace-nowrap">Name</th>
+                <th class="px-4 py-3 font-semibold">Description & Key Data Elements</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100" id="dictionaryBody">
+              <!-- Populated dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 3: INTERACTIVE DFD EXPLORER                       -->
+    <!-- ========================================================= -->
+    <section id="tab-dfd" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-lg font-bold text-blinkit-charcoal">Interactive Data Flow Diagram (DFD) Explorer</h2>
+            <p class="text-xs text-gray-500">Click any <strong>External Entity</strong>, <strong>Process</strong>, or <strong>Data Store</strong> to highlight its flows and inspect details.</p>
+          </div>
+          <!-- DFD Level Switcher -->
+          <div class="inline-flex p-1 rounded-xl bg-gray-100 border border-gray-200 self-start">
+            <button data-dfd="0" class="dfd-level-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blinkit-yellow text-blinkit-charcoal shadow-sm transition">
+              Level 0 (Context)
+            </button>
+            <button data-dfd="1" class="dfd-level-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 transition">
+              Level 1 (Sub-Processes)
+            </button>
+            <button data-dfd="2" class="dfd-level-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 transition">
+              Level 2 (Explosion 2.0)
+            </button>
+          </div>
+        </div>
+
+        <!-- Diagram + Inspector Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+          <!-- SVG Canvas -->
+          <div class="lg:col-span-2 bg-gray-50 rounded-2xl border border-gray-200 p-3 sm:p-4 overflow-x-auto">
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-4 text-[11px] font-medium text-gray-600 mb-3 px-1">
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-2.5 rounded-sm bg-white border-2 border-blinkit-charcoal inline-block"></span> External Entity</span>
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-lg bg-amber-100 border-2 border-amber-500 inline-block"></span> Process</span>
+              <span class="flex items-center gap-1.5"><span class="w-3.5 h-2.5 bg-green-50 border-t-2 border-b-2 border-blinkit-green inline-block"></span> Data Store</span>
+            </div>
+            <div id="dfdSvgContainer" class="w-full min-w-[600px]"></div>
+          </div>
+
+          <!-- Live Inspector Panel -->
+          <div class="bg-blinkit-surface rounded-2xl border border-gray-200 p-5 sticky top-36">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-gray-500">Node Inspector</span>
+              <span id="dfdBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Level 0</span>
+            </div>
+            <h3 id="inspectorTitle" class="text-base font-extrabold text-blinkit-charcoal">Select a node in the diagram</h3>
+            <p id="inspectorDesc" class="text-xs sm:text-sm text-gray-600 mt-2 leading-relaxed">
+              Click any box, rounded process, or open-ended data store on the left to inspect its exact role, incoming data flows, and outgoing data flows.
+            </p>
+            <div id="inspectorMeta" class="mt-4 space-y-3 hidden">
+              <div class="p-3 rounded-xl bg-white border border-gray-200">
+                <div class="text-[10px] font-bold uppercase text-blinkit-green mb-1">Incoming Flows</div>
+                <ul id="inspectorIn" class="text-xs text-gray-700 space-y-1 list-disc list-inside"></ul>
+              </div>
+              <div class="p-3 rounded-xl bg-white border border-gray-200">
+                <div class="text-[10px] font-bold uppercase text-amber-700 mb-1">Outgoing Flows</div>
+                <ul id="inspectorOut" class="text-xs text-gray-700 space-y-1 list-disc list-inside"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 4: CROW'S FOOT ERD PREVIEW (10-TABLE SCHEMA)      -->
+    <!-- ========================================================= -->
+    <section id="tab-erd" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-lg font-bold text-blinkit-charcoal">Crow's Foot ERD Preview (10 Core Tables)</h2>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-green-100 text-blinkit-green">Coronel & Morris Notation</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Click any entity card to highlight its direct relationships and inspect PKs, FKs, data types, and constraints.</p>
+          </div>
+          <span class="text-xs font-medium px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 self-start">
+            + Extended tables noted: <strong>Supplier</strong> & <strong>Replenishment_Order</strong>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          <!-- Interactive Entity Grid -->
+          <div class="lg:col-span-2 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3.5" id="erdGrid">
+            <!-- Populated dynamically by JS -->
+          </div>
+
+          <!-- Entity Schema Inspector -->
+          <div class="bg-blinkit-surface rounded-2xl border border-gray-200 p-5 sticky top-36">
+            <div class="flex items-center justify-between mb-2">
+              <span id="erdTypeBadge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">Entity</span>
+              <span class="text-[11px] font-mono text-gray-500">3NF Verified</span>
+            </div>
+            <h3 id="erdTitle" class="text-lg font-extrabold text-blinkit-charcoal">Order</h3>
+            <p id="erdDesc" class="text-xs text-gray-600 mt-1 mb-4">Core customer order transaction header routed to a single dark store.</p>
+
+            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-4">
+              <table class="w-full text-left text-[11px]">
+                <thead class="bg-gray-100 text-gray-600 border-b border-gray-200">
+                  <tr>
+                    <th class="px-3 py-2">Key</th>
+                    <th class="px-3 py-2">Column</th>
+                    <th class="px-3 py-2">Type</th>
+                  </tr>
+                </thead>
+                <tbody id="erdColsBody" class="divide-y divide-gray-100 font-mono"></tbody>
+              </table>
+            </div>
+
+            <div class="p-3 rounded-xl bg-white border border-gray-200">
+              <div class="text-[10px] font-bold uppercase text-blinkit-green mb-1.5">Connected Relationships</div>
+              <ul id="erdRelsList" class="text-xs text-gray-700 space-y-1.5"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 5: NORMALIZATION STEPPER (PREVIEW)                -->
+    <!-- ========================================================= -->
+    <section id="tab-norm" class="tab-panel hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-lg font-bold text-blinkit-charcoal">Normalization Stepper: UNF → 3NF</h2>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                Prototype Preview — to be finalized in Step 4
+              </span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Interactive walkthrough decomposing a realistic Blinkit Order Fulfillment Invoice into anomaly-free 3NF relations.</p>
+          </div>
+        </div>
+
+        <!-- Horizontal Stepper -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
+          <button data-norm="UNF" class="norm-btn px-4 py-3 rounded-xl border-2 border-blinkit-charcoal bg-blinkit-charcoal text-blinkit-yellow text-left transition">
+            <div class="text-[10px] font-bold uppercase opacity-80">Stage 0</div>
+            <div class="text-sm font-extrabold">UNF (Raw)</div>
+          </button>
+          <button data-norm="1NF" class="norm-btn px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-700 hover:border-gray-300 text-left transition">
+            <div class="text-[10px] font-bold uppercase text-gray-400">Stage 1</div>
+            <div class="text-sm font-extrabold">1NF (Atomic)</div>
+          </button>
+          <button data-norm="2NF" class="norm-btn px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-700 hover:border-gray-300 text-left transition">
+            <div class="text-[10px] font-bold uppercase text-gray-400">Stage 2</div>
+            <div class="text-sm font-extrabold">2NF (No Partial)</div>
+          </button>
+          <button data-norm="3NF" class="norm-btn px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-700 hover:border-gray-300 text-left transition">
+            <div class="text-[10px] font-bold uppercase text-gray-400">Stage 3</div>
+            <div class="text-sm font-extrabold">3NF (No Transitive)</div>
+          </button>
+        </div>
+
+        <!-- Dynamic Normalization Stage Content -->
+        <div id="normContent" class="space-y-4"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SECTION 6: SQL & ANALYTICS PREVIEW                        -->
+    <!-- ========================================================= -->
+    <section id="tab-sql" class="tab-panel hidden fade-in space-y-6">
+      <!-- Upcoming Steps Banner -->
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">Coming in Steps 5 & 6</span>
+          <h2 class="text-lg font-bold text-blinkit-charcoal mt-0.5">Full MySQL DDL/DML Scripts & 12 Managerial Queries</h2>
+          <p class="text-xs sm:text-sm text-gray-700 mt-1">
+            Will include reproducible <code>CREATE DATABASE</code> / <code>CREATE TABLE</code> scripts with <code>FOREIGN KEY</code>, <code>CHECK</code>, <code>UNIQUE</code>, 25–50+ synthetic rows per transactional table, and 12 multi-join analytical queries executed in live MySQL.
+          </p>
+        </div>
+        <div class="shrink-0 flex items-center gap-2">
+          <span class="px-3 py-1.5 rounded-xl bg-white border border-amber-200 text-xs font-bold text-blinkit-charcoal shadow-sm">2 Sample Previews Below</span>
+        </div>
+      </div>
+
+      <!-- Sample Query 1: Dark Store SLA Compliance Rate -->
+      <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-blinkit-greenLight text-blinkit-green">Sample Query 01 • Aggregation & CASE</span>
+            <h3 class="text-base font-bold text-blinkit-charcoal mt-1">Dark Store 10-Minute Delivery SLA Compliance Rate</h3>
+          </div>
+          <button onclick="copySQL('sql1', this)" class="px-3.5 py-2 rounded-xl bg-blinkit-charcoal text-blinkit-yellow text-xs font-bold hover:opacity-90 transition flex items-center gap-1.5 self-start sm:self-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy SQL
+          </button>
+        </div>
+
+        <pre class="bg-[#1E293B] text-gray-100 rounded-xl p-4 overflow-x-auto text-xs font-mono leading-relaxed"><code id="sql1">SELECT
+    ds.store_id,
+    ds.store_name,
+    COUNT(d.delivery_id) AS total_deliveries,
+    SUM(CASE WHEN TIMESTAMPDIFF(MINUTE, o.order_time, d.delivered_at) <= 10 THEN 1 ELSE 0 END) AS within_sla,
+    ROUND(
+        100.0 * SUM(CASE WHEN TIMESTAMPDIFF(MINUTE, o.order_time, d.delivered_at) <= 10 THEN 1 ELSE 0 END)
+        / COUNT(d.delivery_id), 2
+    ) AS sla_compliance_pct
+FROM Dark_Store ds
+INNER JOIN Orders o ON ds.store_id = o.store_id
+INNER JOIN Delivery d ON o.order_id = d.order_id
+WHERE o.status = 'Delivered'
+GROUP BY ds.store_id, ds.store_name
+ORDER BY sla_compliance_pct DESC;</code></pre>
+
+        <!-- Mock Result Table -->
+        <div class="overflow-x-auto rounded-xl border border-gray-200">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-gray-100 text-gray-600">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">store_id</th>
+                <th class="px-4 py-2.5 font-semibold">store_name</th>
+                <th class="px-4 py-2.5 font-semibold">total_deliveries</th>
+                <th class="px-4 py-2.5 font-semibold">within_sla</th>
+                <th class="px-4 py-2.5 font-semibold">sla_compliance_pct</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 font-mono">
+              <tr><td class="px-4 py-2">DS-101</td><td class="px-4 py-2 font-sans">Indiranagar Hub</td><td class="px-4 py-2">42</td><td class="px-4 py-2">38</td><td class="px-4 py-2 text-blinkit-green font-bold">90.48%</td></tr>
+              <tr><td class="px-4 py-2">DS-104</td><td class="px-4 py-2 font-sans">Koramangala Block 4</td><td class="px-4 py-2">35</td><td class="px-4 py-2">29</td><td class="px-4 py-2 text-amber-600 font-bold">82.86%</td></tr>
+              <tr><td class="px-4 py-2">DS-102</td><td class="px-4 py-2 font-sans">HSR Layout Sec 2</td><td class="px-4 py-2">28</td><td class="px-4 py-2">21</td><td class="px-4 py-2 text-red-600 font-bold">75.00%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sample Query 2: Low-Stock Alert Query -->
+      <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Sample Query 02 • Multi-Table Join & Filter</span>
+            <h3 class="text-base font-bold text-blinkit-charcoal mt-1">Critical Low-Stock & Reorder Alert Query</h3>
+          </div>
+          <button onclick="copySQL('sql2', this)" class="px-3.5 py-2 rounded-xl bg-blinkit-charcoal text-blinkit-yellow text-xs font-bold hover:opacity-90 transition flex items-center gap-1.5 self-start sm:self-center">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            Copy SQL
+          </button>
+        </div>
+
+        <pre class="bg-[#1E293B] text-gray-100 rounded-xl p-4 overflow-x-auto text-xs font-mono leading-relaxed"><code id="sql2">SELECT
+    ds.store_name,
+    p.sku_name,
+    c.category_name,
+    si.stock_qty,
+    si.reorder_level,
+    (si.reorder_level - si.stock_qty) AS deficit_units
+FROM Store_Inventory si
+INNER JOIN Dark_Store ds ON si.store_id = ds.store_id
+INNER JOIN Product p ON si.product_id = p.product_id
+INNER JOIN Category c ON p.category_id = c.category_id
+WHERE si.stock_qty <= si.reorder_level
+ORDER BY deficit_units DESC, ds.store_name ASC;</code></pre>
+
+        <!-- Mock Result Table -->
+        <div class="overflow-x-auto rounded-xl border border-gray-200">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-gray-100 text-gray-600">
+              <tr>
+                <th class="px-4 py-2.5 font-semibold">store_name</th>
+                <th class="px-4 py-2.5 font-semibold">sku_name</th>
+                <th class="px-4 py-2.5 font-semibold">category_name</th>
+                <th class="px-4 py-2.5 font-semibold">stock_qty</th>
+                <th class="px-4 py-2.5 font-semibold">reorder_level</th>
+                <th class="px-4 py-2.5 font-semibold">deficit_units</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100 font-mono">
+              <tr><td class="px-4 py-2 font-sans">Indiranagar Hub</td><td class="px-4 py-2 font-sans">Amul Taaza Milk 500ml</td><td class="px-4 py-2 font-sans">Dairy & Bread</td><td class="px-4 py-2 text-red-600 font-bold">4</td><td class="px-4 py-2">25</td><td class="px-4 py-2 font-bold">21</td></tr>
+              <tr><td class="px-4 py-2 font-sans">HSR Layout Sec 2</td><td class="px-4 py-2 font-sans">Farm Fresh Eggs (6 pcs)</td><td class="px-4 py-2 font-sans">Dairy & Bread</td><td class="px-4 py-2 text-red-600 font-bold">2</td><td class="px-4 py-2">15</td><td class="px-4 py-2 font-bold">13</td></tr>
+              <tr><td class="px-4 py-2 font-sans">Koramangala Block 4</td><td class="px-4 py-2 font-sans">Lays Magic Masala 50g</td><td class="px-4 py-2 font-sans">Snacks</td><td class="px-4 py-2 text-amber-600 font-bold">10</td><td class="px-4 py-2">20</td><td class="px-4 py-2 font-bold">10</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Notification (for Copy SQL feedback) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-blinkit-charcoal text-white px-4 py-2.5 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 border border-gray-700">
+    <span class="w-2 h-2 rounded-full bg-blinkit-yellow"></span>
+    <span id="toastMsg">SQL copied to clipboard!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-gray-200 mt-8 py-4">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-gray-500">
+      <span><strong>Blinkit DBMS Capstone Prototype</strong> • MBA Year 1 (IDM Course)</span>
+      <span>Note: Interactive showcase layer accompanying required <code>draw.io</code> XML & live MySQL scripts.</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================
+    // 1. TAB NAVIGATION
+    // =========================================================
+    const navButtons = document.querySelectorAll('.nav-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.dataset.tab;
+        navButtons.forEach(b => {
+          b.classList.remove('tab-active');
+          b.classList.add('text-gray-600', 'hover:bg-gray-200/70');
+        });
+        btn.classList.add('tab-active');
+        btn.classList.remove('text-gray-600', 'hover:bg-gray-200/70');
+
+        tabPanels.forEach(p => {
+          p.classList.toggle('hidden', p.id !== `tab-${target}`);
+        });
+      });
+    });
+
+    // Transaction Flow Toggle
+    const flowBtn1 = document.getElementById('flowBtn1');
+    const flowBtn2 = document.getElementById('flowBtn2');
+    const flowPanel1 = document.getElementById('flowPanel1');
+    const flowPanel2 = document.getElementById('flowPanel2');
+
+    flowBtn1.addEventListener('click', () => {
+      flowBtn1.className = 'flow-toggle px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blinkit-yellow text-blinkit-charcoal shadow-sm transition';
+      flowBtn2.className = 'flow-toggle px-3.5 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 transition';
+      flowPanel1.classList.remove('hidden');
+      flowPanel2.classList.add('hidden');
+    });
+
+    flowBtn2.addEventListener('click', () => {
+      flowBtn2.className = 'flow-toggle px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blinkit-yellow text-blinkit-charcoal shadow-sm transition';
+      flowBtn1.className = 'flow-toggle px-3.5 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 transition';
+      flowPanel2.classList.remove('hidden');
+      flowPanel1.classList.add('hidden');
+    });
+
+    // =========================================================
+    // 2. BUSINESS RULES & DATA DICTIONARY
+    // =========================================================
+    const businessRules = [
+      { id: 'BR-01', category: '1:N', title: 'Zones & Dark Stores', text: 'Each Delivery_Zone may contain one or many Dark_Stores; each Dark_Store belongs to exactly one Delivery_Zone.' },
+      { id: 'BR-02', category: '1:N', title: 'Customers & Orders', text: 'A Customer may place zero or many Orders (supports inactive/new users); each Order must be placed by exactly one Customer.' },
+      { id: 'BR-03', category: '1:N', title: 'Dark Stores & Orders', text: 'Each Order is fulfilled by exactly one Dark_Store; a Dark_Store fulfills zero or many Orders.' },
+      { id: 'BR-04', category: 'M:N', title: 'Orders & Products (Order_Items)', text: 'Each Order must contain at least one Product; a Product may appear in zero or many Orders. Unit price at order time is stored in Order_Items.' },
+      { id: 'BR-05', category: 'M:N', title: 'Dark Stores & Products (Store_Inventory)', text: 'A Dark_Store stocks many Products, and each Product can be stocked in zero or many Dark_Stores. Stock quantity cannot be negative (stock_qty >= 0).' },
+      { id: 'BR-06', category: '1:N', title: 'Categories & Products', text: 'Each Product belongs to exactly one Category; a Category contains one or many Products.' },
+      { id: 'BR-07', category: '1:N', title: 'Suppliers & Replenishments', text: 'Each Replenishment_Order is supplied by exactly one Supplier to exactly one Dark_Store and records specific Products restocked.' },
+      { id: 'BR-08', category: '1:1', title: 'Orders & Deliveries', text: 'Each Order has at most one Delivery record (cancelled orders before dispatch have zero deliveries); each Delivery corresponds to exactly one Order.' },
+      { id: 'BR-09', category: '1:N', title: 'Delivery Partners & Deliveries', text: 'A Delivery_Partner executes zero or many Deliveries; each Delivery is assigned to exactly one Delivery_Partner.' },
+      { id: 'BR-10', category: 'Validation', title: 'Status ENUM & Timestamps', text: "Order status restricted to ('Placed', 'Packing', 'Out for Delivery', 'Delivered', 'Cancelled'). Timestamps must satisfy delivered_at >= picked_up_at >= dispatched_at." }
+    ];
+
+    const dataDictionary = [
+      { id: 'D1', type: 'Data Store', name: 'Customers', desc: 'Customer profile, contact details, default address, and zone ID.' },
+      { id: 'D2', type: 'Data Store', name: 'Dark Stores & Zones', desc: 'Store locations, operating hours, capacity, and assigned delivery zones.' },
+      { id: 'D3', type: 'Data Store', name: 'Orders & Order Items', desc: 'Order header, timestamps, status, total amount, and SKU line items.' },
+      { id: 'D4', type: 'Data Store', name: 'Store Inventory & Products', desc: 'SKU catalog, categories, unit prices, store-wise stock_qty, and reorder_level.' },
+      { id: 'D5', type: 'Data Store', name: 'Delivery Partners', desc: 'Rider profiles, vehicle details, active status, and assigned dark store.' },
+      { id: 'D6', type: 'Data Store', name: 'Deliveries', desc: 'Dispatch, pickup, and drop-off timestamps, SLA status, and rider ratings.' },
+      { id: 'D7', type: 'Data Store', name: 'Suppliers & Replenishments', desc: 'Vendor details, restock orders, quantities supplied, and restock dates.' },
+      { id: 'DF-01', type: 'Data Flow', name: 'Customer Order Request', desc: 'customer_id, store_id, product_id[], quantities[], payment_mode.' },
+      { id: 'DF-02', type: 'Data Flow', name: 'Stock Allocation Update', desc: 'store_id, product_id, deducted_qty, updated_stock_qty.' },
+      { id: 'DF-03', type: 'Data Flow', name: 'Rider Dispatch Ticket', desc: 'delivery_id, order_id, partner_id, store_location, customer_address.' },
+      { id: 'DF-04', type: 'Data Flow', name: 'Low-Stock Reorder Trigger', desc: 'store_id, product_id, current_stock, reorder_level, supplier_id.' }
+    ];
+
+    function renderRules() {
+      const q = document.getElementById('ruleSearch').value.toLowerCase();
+      const cat = document.getElementById('ruleFilter').value;
+      const container = document.getElementById('rulesContainer');
+      const filtered = businessRules.filter(r => {
+        const matchCat = cat === 'all' || r.category === cat;
+        const matchQ = r.title.toLowerCase().includes(q) || r.text.toLowerCase().includes(q) || r.id.toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+      container.innerHTML = filtered.length ? filtered.map(r => `
+        <div class="p-4 rounded-xl border border-gray-200 bg-blinkit-surface/60 hover:bg-white hover:border-amber-300 transition">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-extrabold font-mono text-blinkit-charcoal">${r.id}</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${
+              r.category === 'M:N' ? 'bg-purple-100 text-purple-800' :
+              r.category === 'Validation' ? 'bg-red-100 text-red-700' :
+              r.category === '1:1' ? 'bg-blue-100 text-blue-800' : 'bg-blinkit-greenLight text-blinkit-green'
+            }">${r.category}</span>
+          </div>
+          <h4 class="text-sm font-bold text-blinkit-charcoal">${r.title}</h4>
+          <p class="text-xs text-gray-600 mt-1 leading-relaxed">${r.text}</p>
+        </div>
+      `).join('') : `<p class="text-sm text-gray-500 col-span-2 py-4 text-center">No business rules match your search.</p>`;
+    }
+
+    document.getElementById('ruleSearch').addEventListener('input', renderRules);
+    document.getElementById('ruleFilter').addEventListener('change', renderRules);
+    renderRules();
+
+    document.getElementById('dictionaryBody').innerHTML = dataDictionary.map(d => `
+      <tr class="hover:bg-amber-50/40 transition">
+        <td class="px-4 py-3 font-mono font-bold text-blinkit-charcoal whitespace-nowrap">${d.id}</td>
+        <td class="px-4 py-3 whitespace-nowrap">
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${d.type === 'Data Store' ? 'bg-green-100 text-blinkit-green' : 'bg-amber-100 text-amber-800'}">
+            ${d.type}
+          </span>
+        </td>
+        <td class="px-4 py-3 font-semibold text-blinkit-charcoal whitespace-nowrap">${d.name}</td>
+        <td class="px-4 py-3 text-gray-600 font-mono text-[11px] sm:text-xs">${d.desc}</td>
+      </tr>
+    `).join('');
+
+    // =========================================================
+    // 3. INTERACTIVE DFD EXPLORER (SVG)
+    // =========================================================
+    const dfdData = {
+      0: {
+        badge: 'Level 0 (Context)',
+        viewBox: '0 0 700 380',
+        nodes: [
+          { id: 'P0', type: 'process', x: 255, y: 140, w: 190, h: 95, label: '0.0 Blinkit Dark Store', sub: '& Order Mgmt System', desc: 'Central system coordinating customer orders, hyperlocal dark store stock, rider dispatch, supplier replenishment, and SLA analytics.', ins: ['Order Details & Payment (Customer)', 'Stock Updates & Packing Status (Staff)', 'Availability & Delivery Proof (Rider)', 'Shipment Manifest (Supplier)', 'Report Parameters (Ops Manager)'], outs: ['Confirmation, Tracking & Invoice (Customer)', 'Pick Lists & Low-Stock Alerts (Staff)', 'Dispatch Assignment & Route (Rider)', 'Replenishment PO (Supplier)', 'SLA, Stockout & Revenue Reports (Ops Manager)'] },
+          { id: 'E_CUST', type: 'entity', x: 20, y: 35, w: 130, h: 50, label: 'Customer', desc: 'End consumer placing hyperlocal orders via the Blinkit app.', ins: ['Order Confirmation, Live Tracking, Invoice'], outs: ['Order Details, Payment Info'] },
+          { id: 'E_STAFF', type: 'entity', x: 20, y: 165, w: 130, h: 50, label: 'Dark Store Staff', desc: 'Pickers and store managers maintaining shelf stock and packing bags.', ins: ['Pick Lists, Low-Stock Alerts'], outs: ['Stock Updates, Packing Status'] },
+          { id: 'E_SUPP', type: 'entity', x: 20, y: 295, w: 130, h: 50, label: 'Supplier', desc: 'External vendor fulfilling bulk restock purchase orders.', ins: ['Replenishment Purchase Order'], outs: ['Shipment Manifest, Stock Delivery'] },
+          { id: 'E_RIDER', type: 'entity', x: 550, y: 75, w: 130, h: 50, label: 'Delivery Partner', desc: 'Rider executing last-mile delivery from dark store to customer.', ins: ['Dispatch Assignment, Route Details'], outs: ['Availability Status, Delivery Confirmation'] },
+          { id: 'E_OPS', type: 'entity', x: 550, y: 255, w: 130, h: 50, label: 'Ops Manager', desc: 'Regional analyst reviewing SLA adherence, stockouts, and revenue.', ins: ['SLA, Stockout & Revenue Analytics'], outs: ['Report Parameters'] }
+        ],
+        edges: [
+          { from: 'E_CUST', to: 'P0', x1: 150, y1: 60, x2: 265, y2: 140, label: 'Order / Confirm' },
+          { from: 'E_STAFF', to: 'P0', x1: 150, y1: 190, x2: 255, y2: 190, label: 'Stock / Pick List' },
+          { from: 'E_SUPP', to: 'P0', x1: 150, y1: 320, x2: 265, y2: 235, label: 'Shipment / PO' },
+          { from: 'P0', to: 'E_RIDER', x1: 445, y1: 165, x2: 550, y2: 100, label: 'Dispatch / Proof' },
+          { from: 'P0', to: 'E_OPS', x1: 445, y1: 215, x2: 550, y2: 280, label: 'Analytics / Params' }
+        ]
+      },
+      1: {
+        badge: 'Level 1 (Sub-Processes)',
+        viewBox: '0 0 720 420',
+        nodes: [
+          { id: 'P1', type: 'process', x: 40, y: 35, w: 155, h: 65, label: '1.0 Order Mgmt', sub: '& Store Routing', desc: 'Receives order, validates customer, maps zone to nearest dark store, and writes order header.', ins: ['Customer Order Request (DF-01)', 'D1 Customers', 'D2 Dark Stores'], outs: ['D3 Orders', 'Order Confirmation'] },
+          { id: 'P2', type: 'process', x: 280, y: 35, w: 160, h: 65, label: '2.0 Inventory Alloc', sub: '& Order Picking', desc: 'Verifies SKU stock, decrements Store_Inventory, emits pick list, and flags low stock.', ins: ['D3 Orders', 'D4 Store Inventory'], outs: ['Stock Allocation Update (DF-02)', 'Low-Stock Trigger (DF-04)'] },
+          { id: 'P3', type: 'process', x: 525, y: 35, w: 155, h: 65, label: '3.0 Dispatch &', sub: 'Last-Mile Delivery', desc: 'Assigns available rider, generates dispatch ticket, logs pickup & drop-off timestamps.', ins: ['D3 Orders (Packed)', 'D5 Delivery Partners'], outs: ['Rider Dispatch Ticket (DF-03)', 'D6 Deliveries'] },
+          { id: 'P4', type: 'process', x: 140, y: 295, w: 170, h: 65, label: '4.0 Inventory', sub: 'Replenishment', desc: 'Monitors reorder thresholds, sends POs to Suppliers, increments inventory on arrival.', ins: ['Low-Stock Trigger (DF-04)', 'Supplier Shipment'], outs: ['D4 Store Inventory (+)', 'D7 Replenishment Logs'] },
+          { id: 'P5', type: 'process', x: 410, y: 295, w: 170, h: 65, label: '5.0 Operational', sub: '& SLA Analytics', desc: 'Aggregates operational tables for SLA compliance, stockout frequency, and revenue reports.', ins: ['D2 Stores', 'D3 Orders', 'D4 Inventory', 'D6 Deliveries'], outs: ['Managerial Reports'] },
+          { id: 'D1', type: 'store', x: 25, y: 170, w: 115, h: 40, label: 'D1 Customers', desc: 'Customer profiles, addresses & zones.', ins: ['Profile updates'], outs: ['Customer validation'] },
+          { id: 'D2', type: 'store', x: 155, y: 170, w: 120, h: 40, label: 'D2 Dark Stores', desc: 'Store locations, hours & zone map.', ins: ['Store config'], outs: ['Nearest store lookup'] },
+          { id: 'D3', type: 'store', x: 290, y: 170, w: 115, h: 40, label: 'D3 Orders', desc: 'Order headers, statuses & line items.', ins: ['New orders'], outs: ['Pending pick/dispatch'] },
+          { id: 'D4', type: 'store', x: 420, y: 170, w: 125, h: 40, label: 'D4 Inventory', desc: 'SKUs, stock_qty & reorder_level.', ins: ['Restocks / Deductions'], outs: ['Stock checks'] },
+          { id: 'D5', type: 'store', x: 560, y: 170, w: 135, h: 40, label: 'D5/D6 Riders & Del.', desc: 'Delivery partners & delivery logs.', ins: ['Dispatch & drop-off'], outs: ['Rider availability & SLA'] }
+        ],
+        edges: [
+          { from: 'P1', to: 'P2', x1: 195, y1: 67, x2: 280, y2: 67, label: 'DF-01' },
+          { from: 'P2', to: 'P3', x1: 440, y1: 67, x2: 525, y2: 67, label: 'Packed' },
+          { from: 'P1', to: 'D1', x1: 82, y1: 100, x2: 82, y2: 170, label: '' },
+          { from: 'P1', to: 'D2', x1: 150, y1: 100, x2: 205, y2: 170, label: '' },
+          { from: 'P2', to: 'D3', x1: 345, y1: 100, x2: 345, y2: 170, label: '' },
+          { from: 'P2', to: 'D4', x1: 400, y1: 100, x2: 470, y2: 170, label: 'DF-02' },
+          { from: 'P3', to: 'D5', x1: 615, y1: 100, x2: 615, y2: 170, label: 'DF-03' },
+          { from: 'D4', to: 'P4', x1: 450, y1: 210, x2: 260, y2: 295, label: 'DF-04' },
+          { from: 'D3', to: 'P5', x1: 350, y1: 210, x2: 465, y2: 295, label: '' },
+          { from: 'D5', to: 'P5', x1: 615, y1: 210, x2: 540, y2: 295, label: '' }
+        ]
+      },
+      2: {
+        badge: 'Level 2 (Explosion of 2.0)',
+        viewBox: '0 0 720 380',
+        nodes: [
+          { id: 'P21', type: 'process', x: 35, y: 120, w: 145, h: 75, label: '2.1 Validate', sub: 'SKU Stock', desc: 'Reads order line items from D3 Orders and checks real-time stock_qty in D4 Store Inventory.', ins: ['Order Line Items (D3)', 'Current Stock (D4)'], outs: ['Availability Status'] },
+          { id: 'P22', type: 'process', x: 225, y: 120, w: 145, h: 75, label: '2.2 Reserve &', sub: 'Deduct Stock', desc: 'Decrements stock_qty in D4 if available; otherwise flags partial cancellation back to D3 Orders.', ins: ['Availability Status'], outs: ['DF-02 Stock Deduction', 'Cancel/Refund Flag (D3)'] },
+          { id: 'P23', type: 'process', x: 420, y: 45, w: 150, h: 70, label: '2.3 Generate', sub: 'Store Pick-List', desc: 'Compiles aisle/bin locations from D4 and sends pick list to Dark Store Staff.', ins: ['Reserved SKUs', 'Bin Locations (D4)'], outs: ['Pick List (Dark Store Staff)'] },
+          { id: 'P24', type: 'process', x: 420, y: 205, w: 150, h: 70, label: '2.4 Trigger', sub: 'Low-Stock Alert', desc: 'Compares updated stock_qty against reorder_level; fires DF-04 alert to Process 4.0 if breached.', ins: ['Updated stock_qty', 'reorder_level (D4)'], outs: ['DF-04 Reorder Trigger → 4.0'] },
+          { id: 'D3L2', type: 'store', x: 35, y: 290, w: 145, h: 42, label: 'D3 Orders', desc: 'Source of order line items & target for cancellation flags.', ins: ['Partial cancel flag'], outs: ['Order line items'] },
+          { id: 'D4L2', type: 'store', x: 225, y: 290, w: 155, h: 42, label: 'D4 Store Inventory', desc: 'Authoritative SKU stock_qty, bin locations, and reorder_level.', ins: ['Decremented stock_qty'], outs: ['Stock check & bin data'] },
+          { id: 'E_ST', type: 'entity', x: 595, y: 55, w: 110, h: 50, label: 'Store Staff', desc: 'Receives pick list to physically bag items.', ins: ['Pick List'], outs: [] },
+          { id: 'E_P4', type: 'entity', x: 595, y: 215, w: 110, h: 50, label: 'To 4.0 Restock', desc: 'Replenishment process receiving low-stock alerts.', ins: ['DF-04 Alert'], outs: [] }
+        ],
+        edges: [
+          { from: 'D3L2', to: 'P21', x1: 107, y1: 290, x2: 107, y2: 195, label: 'Items' },
+          { from: 'P21', to: 'P22', x1: 180, y1: 157, x2: 225, y2: 157, label: 'Valid' },
+          { from: 'P22', to: 'D4L2', x1: 297, y1: 195, x2: 297, y2: 290, label: 'DF-02' },
+          { from: 'P22', to: 'P23', x1: 370, y1: 140, x2: 420, y2: 85, label: 'OK' },
+          { from: 'P22', to: 'P24', x1: 370, y1: 175, x2: 420, y2: 235, label: 'Check' },
+          { from: 'P23', to: 'E_ST', x1: 570, y1: 80, x2: 595, y2: 80, label: 'List' },
+          { from: 'P24', to: 'E_P4', x1: 570, y1: 240, x2: 595, y2: 240, label: 'DF-04' }
+        ]
+      }
+    };
+
+    let currentDfdLevel = 0;
+
+    function renderDFD(level, selectedId = null) {
+      currentDfdLevel = level;
+      const data = dfdData[level];
+      document.getElementById('dfdBadge').textContent = data.badge;
+
+      const edgesSvg = data.edges.map(e => {
+        const isHi = selectedId && (e.from === selectedId || e.to === selectedId);
+        const stroke = isHi ? '#0C831F' : '#9CA3AF';
+        const sw = isHi ? 2.8 : 1.8;
+        const mx = (e.x1 + e.x2) / 2;
+        const my = (e.y1 + e.y2) / 2 - 5;
+        return `
+          <g>
+            <line x1="${e.x1}" y1="${e.y1}" x2="${e.x2}" y2="${e.y2}" stroke="${stroke}" stroke-width="${sw}" marker-end="url(#${isHi ? 'arrowGreen' : 'arrowGray'})" />
+            ${e.label ? `<rect x="${mx - 28}" y="${my - 10}" width="56" height="14" rx="4" fill="white" opacity="0.9"/><text x="${mx}" y="${my}" text-anchor="middle" font-size="9.5" font-weight="600" fill="${isHi ? '#0C831F' : '#4B5563'}">${e.label}</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      const nodesSvg = data.nodes.map(n => {
+        const isSel = selectedId === n.id;
+        if (n.type === 'process') {
+          return `
+            <g class="dfd-node" onclick="selectDfdNode('${n.id}')">
+              <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="16" fill="${isSel ? '#F8CB46' : '#FEF3C7'}" stroke="${isSel ? '#1F2937' : '#D97706'}" stroke-width="${isSel ? 3 : 2}" />
+              <text x="${n.x + n.w/2}" y="${n.y + n.h/2 - (n.sub ? 5 : -4)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1F2937">${n.label}</text>
+              ${n.sub ? `<text x="${n.x + n.w/2}" y="${n.y + n.h/2 + 12}" text-anchor="middle" font-size="10.5" font-weight="500" fill="#374151">${n.sub}</text>` : ''}
+            </g>
+          `;
+        } else if (n.type === 'entity') {
+          return `
+            <g class="dfd-node" onclick="selectDfdNode('${n.id}')">
+              <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="4" fill="${isSel ? '#1F2937' : '#FFFFFF'}" stroke="#1F2937" stroke-width="2" />
+              <text x="${n.x + n.w/2}" y="${n.y + n.h/2 + 4}" text-anchor="middle" font-size="11.5" font-weight="700" fill="${isSel ? '#F8CB46' : '#1F2937'}">${n.label}</text>
+            </g>
+          `;
+        } else {
+          return `
+            <g class="dfd-node" onclick="selectDfdNode('${n.id}')">
+              <rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" fill="${isSel ? '#DCFCE7' : '#F0FDF4'}" />
+              <line x1="${n.x}" y1="${n.y}" x2="${n.x + n.w}" y2="${n.y}" stroke="#0C831F" stroke-width="${isSel ? 3 : 2}" />
+              <line x1="${n.x}" y1="${n.y + n.h}" x2="${n.x + n.w}" y2="${n.y + n.h}" stroke="#0C831F" stroke-width="${isSel ? 3 : 2}" />
+              <text x="${n.x + n.w/2}" y="${n.y + n.h/2 + 4}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0C831F">${n.label}</text>
+            </g>
+          `;
+        }
+      }).join('');
+
+      document.getElementById('dfdSvgContainer').innerHTML = `
+        <svg viewBox="${data.viewBox}" class="w-full h-auto">
+          <defs>
+            <marker id="arrowGray" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#9CA3AF" />
+            </marker>
+            <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#0C831F" />
+            </marker>
+          </defs>
+          ${edgesSvg}
+          ${nodesSvg}
+        </svg>
+      `;
+    }
+
+    function selectDfdNode(id) {
+      renderDFD(currentDfdLevel, id);
+      const node = dfdData[currentDfdLevel].nodes.find(n => n.id === id);
+      if (!node) return;
+      document.getElementById('inspectorTitle').textContent = node.label + (node.sub ? ' ' + node.sub : '');
+      document.getElementById('inspectorDesc').textContent = node.desc;
+      document.getElementById('inspectorMeta').classList.remove('hidden');
+      document.getElementById('inspectorIn').innerHTML = node.ins.length ? node.ins.map(i => `<li>${i}</li>`).join('') : '<li class="text-gray-400">None</li>';
+      document.getElementById('inspectorOut').innerHTML = node.outs.length ? node.outs.map(o => `<li>${o}</li>`).join('') : '<li class="text-gray-400">None</li>';
+    }
+
+    document.querySelectorAll('.dfd-level-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.dfd-level-btn').forEach(b => {
+          b.className = 'dfd-level-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-gray-600 hover:text-gray-900 transition';
+        });
+        btn.className = 'dfd-level-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-blinkit-yellow text-blinkit-charcoal shadow-sm transition';
+        renderDFD(Number(btn.dataset.dfd));
+        selectDfdNode(dfdData[Number(btn.dataset.dfd)].nodes[0].id);
+      });
+    });
+    renderDFD(0);
+    selectDfdNode('P0');
+
+    // =========================================================
+    // 4. CROW'S FOOT ERD PREVIEW (10 CORE TABLES)
+    // =========================================================
+    const erdEntities = [
+      {
+        name: 'Delivery_Zone', type: 'Master', desc: 'Geographic micro-market defining hyperlocal dark store service boundaries.',
+        cols: [['PK', 'zone_id', 'INT'], ['', 'zone_name', 'VARCHAR(80)'], ['', 'city', 'VARCHAR(50)'], ['', 'target_sla_min', 'INT']],
+        rels: ['1:N → Dark_Store (contains)', '1:N → Customer (serves)']
+      },
+      {
+        name: 'Dark_Store', type: 'Master', desc: 'Micro-fulfillment warehouse stocking fast-moving SKUs for 10-min dispatch.',
+        cols: [['PK', 'store_id', 'INT'], ['FK', 'zone_id', 'INT'], ['', 'store_name', 'VARCHAR(100)'], ['', 'capacity_bins', 'INT']],
+        rels: ['N:1 ← Delivery_Zone', '1:N → Store_Inventory', '1:N → Orders', '1:N → Delivery_Partner']
+      },
+      {
+        name: 'Customer', type: 'Master', desc: 'Registered Blinkit consumer placing orders (supports zero-order edge case).',
+        cols: [['PK', 'customer_id', 'INT'], ['FK', 'zone_id', 'INT'], ['', 'full_name', 'VARCHAR(100)'], ['', 'phone', 'VARCHAR(15) UQ']],
+        rels: ['N:1 ← Delivery_Zone', '1:N → Orders (places)']
+      },
+      {
+        name: 'Category', type: 'Lookup', desc: 'Product grouping (e.g., Dairy, Snacks, Produce) for category profitability.',
+        cols: [['PK', 'category_id', 'INT'], ['', 'category_name', 'VARCHAR(60) UQ'], ['', 'perishable_flag', 'BOOLEAN']],
+        rels: ['1:N → Product (classifies)']
+      },
+      {
+        name: 'Product', type: 'Master', desc: 'SKU catalog item with base MRP and unit dimensions.',
+        cols: [['PK', 'product_id', 'INT'], ['FK', 'category_id', 'INT'], ['', 'sku_name', 'VARCHAR(120)'], ['', 'base_price', 'DECIMAL(10,2)']],
+        rels: ['N:1 ← Category', '1:N → Store_Inventory', '1:N → Order_Item']
+      },
+      {
+        name: 'Store_Inventory', type: 'Associative (M:N)', desc: 'Resolves M:N between Dark_Store & Product. Tracks real-time SKU stock & reorder threshold.',
+        cols: [['PK/FK', 'store_id', 'INT'], ['PK/FK', 'product_id', 'INT'], ['', 'stock_qty', 'INT >= 0'], ['', 'reorder_level', 'INT']],
+        rels: ['N:1 ← Dark_Store', 'N:1 ← Product']
+      },
+      {
+        name: 'Orders', type: 'Transaction', desc: 'Core customer order header routed to one dark store.',
+        cols: [['PK', 'order_id', 'INT'], ['FK', 'customer_id', 'INT'], ['FK', 'store_id', 'INT'], ['', 'order_time', 'DATETIME'], ['', 'status', 'ENUM']],
+        rels: ['N:1 ← Customer', 'N:1 ← Dark_Store', '1:N → Order_Item', '1:0..1 → Delivery']
+      },
+      {
+        name: 'Order_Item', type: 'Associative (M:N)', desc: 'Resolves M:N between Orders & Product. Captures snapshot unit price at order time.',
+        cols: [['PK/FK', 'order_id', 'INT'], ['PK/FK', 'product_id', 'INT'], ['', 'quantity', 'INT > 0'], ['', 'unit_price_snap', 'DECIMAL(10,2)']],
+        rels: ['N:1 ← Orders', 'N:1 ← Product']
+      },
+      {
+        name: 'Delivery_Partner', type: 'Master', desc: 'Last-mile rider assigned to a dark store for order pickups.',
+        cols: [['PK', 'partner_id', 'INT'], ['FK', 'store_id', 'INT'], ['', 'partner_name', 'VARCHAR(100)'], ['', 'vehicle_no', 'VARCHAR(20)']],
+        rels: ['N:1 ← Dark_Store', '1:N → Delivery (executes)']
+      },
+      {
+        name: 'Delivery', type: 'Transaction', desc: 'Dispatch, pickup & drop-off timestamps enforcing SLA tracking.',
+        cols: [['PK', 'delivery_id', 'INT'], ['FK UQ', 'order_id', 'INT'], ['FK', 'partner_id', 'INT'], ['', 'dispatched_at', 'DATETIME'], ['', 'delivered_at', 'DATETIME']],
+        rels: ['1:1 ← Orders (optional)', 'N:1 ← Delivery_Partner']
+      }
+    ];
+
+    function renderERD(selectedName = 'Orders') {
+      const grid = document.getElementById('erdGrid');
+      grid.innerHTML = erdEntities.map(e => {
+        const isSel = e.name === selectedName;
+        const badgeColor = e.type.includes('Associative') ? 'bg-purple-100 text-purple-800' :
+                           e.type === 'Transaction' ? 'bg-amber-100 text-amber-800' :
+                           e.type === 'Lookup' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-blinkit-green';
+        return `
+          <div onclick="renderERD('${e.name}')" class="erd-node bg-white rounded-xl border-2 ${isSel ? 'erd-selected' : 'border-gray-200'} p-3.5 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="font-bold text-sm text-blinkit-charcoal truncate">${e.name}</span>
+              <span class="text-[9px] font-bold px-1.5 py-0.5 rounded-full whitespace-nowrap ${badgeColor}">${e.type}</span>
+            </div>
+            <div class="text-[11px] text-gray-500 font-mono space-y-0.5">
+              ${e.cols.slice(0, 3).map(c => `<div class="flex justify-between"><span class="${c[0].includes('PK') ? 'text-amber-700 font-bold' : c[0].includes('FK') ? 'text-blue-600 font-semibold' : ''}">${c[0] || '·'} ${c[1]}</span></div>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const ent = erdEntities.find(e => e.name === selectedName);
+      document.getElementById('erdTitle').textContent = ent.name;
+      document.getElementById('erdTypeBadge').textContent = ent.type;
+      document.getElementById('erdDesc').textContent = ent.desc;
+      document.getElementById('erdColsBody').innerHTML = ent.cols.map(c => `
+        <tr>
+          <td class="px-3 py-2 font-bold ${c[0].includes('PK') ? 'text-amber-700' : c[0].includes('FK') ? 'text-blue-600' : 'text-gray-400'}">${c[0] || '—'}</td>
+          <td class="px-3 py-2 text-blinkit-charcoal">${c[1]}</td>
+          <td class="px-3 py-2 text-gray-500">${c[2]}</td>
+        </tr>
+      `).join('');
+      document.getElementById('erdRelsList').innerHTML = ent.rels.map(r => `<li class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-blinkit-green"></span>${r}</li>`).join('');
+    }
+    renderERD('Orders');
+
+    // =========================================================
+    // 5. NORMALIZATION STEPPER
+    // =========================================================
+    const normStages = {
+      'UNF': {
+        title: 'Unnormalized Form (UNF) — Raw Blinkit Order Invoice',
+        issue: 'Contains repeating groups (multiple SKUs/quantities inside a single row) and mixed store/customer/rider details.',
+        html: `
+          <div class="overflow-x-auto rounded-xl border border-red-200">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-red-50 text-red-900">
+                <tr>
+                  <th class="px-3 py-2.5">order_id</th>
+                  <th class="px-3 py-2.5">customer_name</th>
+                  <th class="px-3 py-2.5">store_name / zone</th>
+                  <th class="px-3 py-2.5 bg-red-100">SKU_List (Repeating Group!)</th>
+                  <th class="px-3 py-2.5 bg-red-100">Qty_List</th>
+                  <th class="px-3 py-2.5">rider_name</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 font-mono text-[11px]">
+                <tr>
+                  <td class="px-3 py-2.5 font-bold">ORD-901</td>
+                  <td class="px-3 py-2.5 font-sans">Riya Sharma</td>
+                  <td class="px-3 py-2.5 font-sans">Indiranagar (Zone A)</td>
+                  <td class="px-3 py-2.5 bg-red-50 text-red-700 font-sans">Amul Milk, Farm Eggs, Bread</td>
+                  <td class="px-3 py-2.5 bg-red-50 text-red-700">2, 1, 1</td>
+                  <td class="px-3 py-2.5 font-sans">Vikram K.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+      '1NF': {
+        title: 'First Normal Form (1NF) — Atomic Values',
+        issue: 'Repeating groups eliminated. Composite Primary Key established: (order_id, product_id). However, partial dependencies exist on order_id alone!',
+        html: `
+          <div class="overflow-x-auto rounded-xl border border-amber-200">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-amber-50 text-amber-900">
+                <tr>
+                  <th class="px-3 py-2.5">PK: order_id</th>
+                  <th class="px-3 py-2.5">PK: product_id</th>
+                  <th class="px-3 py-2.5">sku_name</th>
+                  <th class="px-3 py-2.5">qty</th>
+                  <th class="px-3 py-2.5 bg-amber-100">customer_name (Partial!)</th>
+                  <th class="px-3 py-2.5 bg-amber-100">store_name (Partial!)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-gray-100 font-mono text-[11px]">
+                <tr><td class="px-3 py-2">ORD-901</td><td class="px-3 py-2">P-10</td><td class="px-3 py-2 font-sans">Amul Milk 500ml</td><td class="px-3 py-2">2</td><td class="px-3 py-2 bg-amber-50/70 font-sans">Riya Sharma</td><td class="px-3 py-2 bg-amber-50/70 font-sans">Indiranagar</td></tr>
+                <tr><td class="px-3 py-2">ORD-901</td><td class="px-3 py-2">P-24</td><td class="px-3 py-2 font-sans">Farm Eggs (6 pcs)</td><td class="px-3 py-2">1</td><td class="px-3 py-2 bg-amber-50/70 font-sans">Riya Sharma</td><td class="px-3 py-2 bg-amber-50/70 font-sans">Indiranagar</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `
+      },
+      '2NF': {
+        title: 'Second Normal Form (2NF) — Partial Dependencies Removed',
+        issue: 'Decomposed into Orders, Order_Item, and Product. Remaining transitive dependencies: category_name depends on category_id; zone_name depends on zone_id.',
+        html: `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+              <div class="text-xs font-extrabold text-blinkit-charcoal mb-1">Orders</div>
+              <div class="text-[11px] font-mono text-gray-600">PK: order_id, customer_id, store_id, <span class="text-amber-700 font-bold">zone_name (transitive!)</span>, order_time</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-green-50/60 border border-green-200">
+              <div class="text-xs font-extrabold text-blinkit-green mb-1">Order_Item (Clean)</div>
+              <div class="text-[11px] font-mono text-gray-700">PK/FK: (order_id, product_id), quantity, unit_price_snap*</div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
+              <div class="text-xs font-extrabold text-blinkit-charcoal mb-1">Product</div>
+              <div class="text-[11px] font-mono text-gray-600">PK: product_id, sku_name, <span class="text-amber-700 font-bold">category_name (transitive!)</span>, base_price</div>
+            </div>
+          </div>
+          <p class="text-[11px] text-gray-500 mt-2">*Intentional denormalization: <code>unit_price_snap</code> captures historical price at order time for accurate invoicing.</p>
+        `
+      },
+      '3NF': {
+        title: 'Third Normal Form (3NF) — Anomaly-Free Final Schema',
+        issue: 'All transitive dependencies eliminated! Every non-key attribute depends strictly on the key, the whole key, and nothing but the key.',
+        html: `
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 text-center">
+            ${['Delivery_Zone', 'Dark_Store', 'Customer', 'Category', 'Product', 'Store_Inventory', 'Orders', 'Order_Item', 'Delivery_Partner', 'Delivery'].map(t => `
+              <div class="p-3 rounded-xl bg-blinkit-greenLight border border-green-200">
+                <div class="text-xs font-bold text-blinkit-green">${t}</div>
+                <div class="text-[10px] text-gray-600 mt-0.5">✓ 3NF Verified</div>
+              </div>
+            `).join('')}
+          </div>
+        `
+      }
+    };
+
+    function renderNorm(stage) {
+      const s = normStages[stage];
+      document.getElementById('normContent').innerHTML = `
+        <div class="p-4 rounded-xl bg-blinkit-surface border border-gray-200">
+          <h3 class="text-sm sm:text-base font-bold text-blinkit-charcoal">${s.title}</h3>
+          <p class="text-xs text-gray-600 mt-1 mb-4">${s.issue}</p>
+          ${s.html}
+        </div>
+      `;
+    }
+
+    document.querySelectorAll('.norm-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.norm-btn').forEach(b => {
+          b.className = 'norm-btn px-4 py-3 rounded-xl border-2 border-gray-200 bg-white text-gray-700 hover:border-gray-300 text-left transition';
+        });
+        btn.className = 'norm-btn px-4 py-3 rounded-xl border-2 border-blinkit-charcoal bg-blinkit-charcoal text-blinkit-yellow text-left transition';
+        renderNorm(btn.dataset.norm);
+      });
+    });
+    renderNorm('UNF');
+
+    // =========================================================
+    // 6. COPY SQL HELPER (iFrame-safe execCommand)
+    // =========================================================
+    function copySQL(elementId, btn) {
+      const text = document.getElementById(elementId).innerText;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('SQL copied to clipboard!');
+      } catch (e) {
+        showToast('Copy failed — please select manually.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+  </script>
+</body>
+</html>
