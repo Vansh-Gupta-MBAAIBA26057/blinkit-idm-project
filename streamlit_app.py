@@ -1,6 +1,7 @@
 import sqlite3
 import pandas as pd
 import streamlit as st
+import altair as alt
 from datetime import datetime, timedelta
 import random
 
@@ -13,6 +14,8 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
+
+GITHUB_PAGES_URL = "https://vansh-gupta-mbaaiba26057.github.io/blinkit-idm-project/"
 
 st.markdown("""
 <style>
@@ -34,6 +37,17 @@ st.markdown("""
     margin-right: 0.4rem;
   }
   .blinkit-pill span { color: #0C831F; }
+  /* Clean full-width nav buttons in sidebar */
+  section[data-testid="stSidebar"] div.stButton > button {
+    width: 100%;
+    text-align: left;
+    justify-content: flex-start;
+    padding: 0.7rem 0.95rem;
+    font-size: 0.96rem;
+    font-weight: 600;
+    border-radius: 10px;
+    margin-bottom: 0.25rem;
+  }
 </style>
 """, unsafe_allow_html=True)
 
@@ -424,7 +438,7 @@ ORDER BY total_units DESC;""",
 }
 
 # =========================================================
-# Header & Sidebar Navigation
+# Header & Modern Card-Style Navigation Panel
 # =========================================================
 st.markdown("""
 <div class="hero-box">
@@ -436,18 +450,43 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-page = st.sidebar.radio(
-    "Navigation",
-    ["📊 Executive Dashboard", "⚡ Live SQL Query Runner", "🗄️ Table Browser", "🧪 Custom SQL Sandbox"],
-)
-st.sidebar.markdown("---")
-st.sidebar.caption("MBA Year 1 — DBMS Capstone Project")
-st.sidebar.caption("Runs live against an in-memory 3NF SQLite replica of the MySQL schema.")
+PAGES = [
+    ("📊 Executive Dashboard", "dashboard"),
+    ("⚡ Live SQL Query Runner", "runner"),
+    ("🗄️ Table Browser", "browser"),
+    ("🧪 Custom SQL Sandbox", "sandbox"),
+]
+
+if "active_page" not in st.session_state:
+    st.session_state.active_page = "dashboard"
+
+with st.sidebar:
+    st.markdown("### 🧭 Navigation")
+    for label, key in PAGES:
+        btn_type = "primary" if st.session_state.active_page == key else "secondary"
+        if st.button(label, key=f"nav_{key}", type=btn_type, use_container_width=True):
+            st.session_state.active_page = key
+            st.rerun()
+
+    st.markdown("---")
+    st.markdown("### 🌐 Interactive Showcase")
+    st.link_button(
+        "↗ Open GitHub Pages Site",
+        GITHUB_PAGES_URL,
+        use_container_width=True,
+    )
+    st.caption("View DFDs, Crow's Foot ERD, Normalization & MySQL DDL.")
+
+    st.markdown("---")
+    st.caption("MBA Year 1 — DBMS Capstone Project")
+    st.caption("Runs live against an in-memory 3NF SQLite replica of the MySQL schema.")
+
+page = st.session_state.active_page
 
 # =========================================================
-# Page 1: Executive Dashboard
+# Page 1: Executive Dashboard (Horizontal Wrapped Labels!)
 # =========================================================
-if page == "📊 Executive Dashboard":
+if page == "dashboard":
     kpi_df = pd.read_sql_query("""
         SELECT
           COUNT(*) AS total_orders,
@@ -482,7 +521,23 @@ if page == "📊 Executive Dashboard":
             WHERE o.status = 'Delivered'
             GROUP BY ds.store_name ORDER BY revenue DESC;
         """, conn)
-        st.bar_chart(rev_store.set_index("store_name"))
+        rev_store["short_name"] = rev_store["store_name"].str.replace("Blinkit DS-", "", regex=False)
+        chart_store = (
+            alt.Chart(rev_store)
+            .mark_bar(cornerRadiusTopLeft=5, cornerRadiusTopRight=5, color="#0C831F")
+            .encode(
+                x=alt.X(
+                    "short_name:N",
+                    title="Dark Store",
+                    sort="-y",
+                    axis=alt.Axis(labelAngle=0, labelLimit=140),
+                ),
+                y=alt.Y("revenue:Q", title="Revenue (₹)"),
+                tooltip=["store_name:N", alt.Tooltip("revenue:Q", format=",.2f", title="Revenue (₹)")],
+            )
+            .properties(height=300)
+        )
+        st.altair_chart(chart_store, use_container_width=True)
 
     with col_right:
         st.subheader("Revenue by Product Category")
@@ -495,19 +550,48 @@ if page == "📊 Executive Dashboard":
             WHERE o.status = 'Delivered'
             GROUP BY c.category_name ORDER BY revenue DESC;
         """, conn)
-        st.bar_chart(rev_cat.set_index("category_name"))
+        chart_cat = (
+            alt.Chart(rev_cat)
+            .mark_bar(cornerRadiusTopLeft=5, cornerRadiusTopRight=5, color="#F8CB46")
+            .encode(
+                x=alt.X(
+                    "category_name:N",
+                    title="Category",
+                    sort="-y",
+                    axis=alt.Axis(labelAngle=0, labelLimit=120),
+                ),
+                y=alt.Y("revenue:Q", title="Revenue (₹)"),
+                tooltip=["category_name:N", alt.Tooltip("revenue:Q", format=",.2f", title="Revenue (₹)")],
+            )
+            .properties(height=300)
+        )
+        st.altair_chart(chart_cat, use_container_width=True)
 
     st.subheader("Monthly Order Volume Trend")
     trend = pd.read_sql_query("""
         SELECT strftime('%Y-%m', order_ts) AS order_month, COUNT(*) AS orders
         FROM orders GROUP BY order_month ORDER BY order_month;
     """, conn)
-    st.line_chart(trend.set_index("order_month"))
+    chart_trend = (
+        alt.Chart(trend)
+        .mark_line(point=alt.OverlayMarkDef(filled=True, size=80), strokeWidth=3, color="#60A5FA")
+        .encode(
+            x=alt.X(
+                "order_month:N",
+                title="Month",
+                axis=alt.Axis(labelAngle=0),
+            ),
+            y=alt.Y("orders:Q", title="Orders", scale=alt.Scale(zero=True)),
+            tooltip=["order_month:N", "orders:Q"],
+        )
+        .properties(height=280)
+    )
+    st.altair_chart(chart_trend, use_container_width=True)
 
 # =========================================================
 # Page 2: Live SQL Query Runner (All 10 Managerial Queries)
 # =========================================================
-elif page == "⚡ Live SQL Query Runner":
+elif page == "runner":
     st.subheader("Run Any of the 10 Managerial SQL Queries Live")
     choice = st.selectbox("Select a business question:", list(QUERIES.keys()))
     q = QUERIES[choice]
@@ -522,7 +606,7 @@ elif page == "⚡ Live SQL Query Runner":
 # =========================================================
 # Page 3: Table Browser (All 12 Tables)
 # =========================================================
-elif page == "🗄️ Table Browser":
+elif page == "browser":
     st.subheader("Inspect the 12 Normalized 3NF Tables")
     tables = pd.read_sql_query(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name;",
@@ -536,7 +620,7 @@ elif page == "🗄️ Table Browser":
 # =========================================================
 # Page 4: Custom SQL Sandbox
 # =========================================================
-elif page == "🧪 Custom SQL Sandbox":
+elif page == "sandbox":
     st.subheader("Write & Execute Your Own Read-Only SQL")
     default_sql = "SELECT status, COUNT(*) AS order_count, ROUND(AVG(total_amount), 2) AS avg_basket\nFROM orders\nGROUP BY status\nORDER BY order_count DESC;"
     user_sql = st.text_area("SQL Query (SELECT only):", value=default_sql, height=150)
