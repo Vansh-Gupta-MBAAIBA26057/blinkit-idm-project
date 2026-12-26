@@ -1,9 +1,12 @@
 import sqlite3
+import os
+import random
+from datetime import datetime, timedelta
+
+import altair as alt
 import pandas as pd
 import streamlit as st
-import altair as alt
-from datetime import datetime, timedelta
-import random
+import streamlit.components.v1 as components
 
 # =========================================================
 # Page Config & Blinkit-inspired Styling
@@ -14,8 +17,6 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded",
 )
-
-GITHUB_PAGES_URL = "https://vansh-gupta-mbaaiba26057.github.io/blinkit-idm-project/"
 
 st.markdown("""
 <style>
@@ -37,13 +38,12 @@ st.markdown("""
     margin-right: 0.4rem;
   }
   .blinkit-pill span { color: #0C831F; }
-  /* Clean full-width nav buttons in sidebar */
   section[data-testid="stSidebar"] div.stButton > button {
     width: 100%;
     text-align: left;
     justify-content: flex-start;
     padding: 0.7rem 0.95rem;
-    font-size: 0.96rem;
+    font-size: 0.95rem;
     font-weight: 600;
     border-radius: 10px;
     margin-bottom: 0.25rem;
@@ -167,7 +167,6 @@ def init_db():
     );
     """)
 
-    # Seed Data (deterministic for reproducible demos)
     random.seed(42)
 
     zones = [
@@ -207,14 +206,13 @@ def init_db():
         (3, "SKU-COF-100", "Instant Coffee 100g", 240.00),
         (4, "SKU-SHP-180", "Herbal Shampoo 180ml", 185.00),
         (4, "SKU-SOP-3", "Bath Soap Pack (3 pcs)", 120.00),
-        (5, "SKU-DET-1K", "Liquid Detergent 1L", 265.00),  # Dead-stock candidate
+        (5, "SKU-DET-1K", "Liquid Detergent 1L", 265.00),
     ]
     cur.executemany(
         "INSERT INTO products (category_id, sku_code, product_name, current_price) VALUES (?, ?, ?, ?)",
         products,
     )
 
-    # Store inventory (deliberately include low-stock alerts)
     inv_rows = []
     for s_id in range(1, 5):
         for p_id in range(1, 13):
@@ -236,7 +234,7 @@ def init_db():
 
     replen_rows = []
     base_date = datetime(2026, 1, 15)
-    for i in range(28):
+    for _ in range(28):
         s_id = random.randint(1, 4)
         p_id = random.randint(1, 12)
         sup_id = random.randint(1, 4)
@@ -277,19 +275,18 @@ def init_db():
         partners,
     )
 
-    # 60 orders across Jan–Apr 2026 (leave customers 19 & 20 with ZERO orders, product 12 never ordered)
     price_map = {idx + 1: row[3] for idx, row in enumerate(products)}
     order_start = datetime(2026, 1, 20, 8, 0, 0)
     statuses = ["Delivered"] * 44 + ["Cancelled"] * 10 + ["Out for Delivery"] * 3 + ["Packing"] * 3
     random.shuffle(statuses)
 
     for order_idx in range(1, 61):
-        c_id = random.randint(1, 18)  # 19 & 20 have 0 orders
+        c_id = random.randint(1, 18)
         s_id = random.randint(1, 4)
         o_dt = order_start + timedelta(days=random.randint(0, 95), minutes=random.randint(0, 720))
         st_val = statuses[order_idx - 1]
 
-        chosen_prods = random.sample(range(1, 12), k=random.randint(1, 4))  # exclude 12 for dead-stock edge case
+        chosen_prods = random.sample(range(1, 12), k=random.randint(1, 4))
         items = []
         total = 0.0
         for p_id in chosen_prods:
@@ -438,20 +435,21 @@ ORDER BY total_units DESC;""",
 }
 
 # =========================================================
-# Header & Modern Card-Style Navigation Panel
+# Header & Unified Sidebar Navigation
 # =========================================================
 st.markdown("""
 <div class="hero-box">
   <span class="blinkit-pill">blink<span>it</span></span>
   <strong style="font-size:1.15rem;">Dark Store Inventory, Order Fulfilment &amp; Operational Analytics</strong>
   <div style="font-size:0.9rem; opacity:0.85; margin-top:0.25rem;">
-    Interactive Streamlit + Live SQLite Companion to the GitHub Pages Showcase (12 Normalized Tables • 60 Seeded Orders)
+    Unified DBMS Capstone App — Live SQLite Analytics, Interactive DFDs, Crow's Foot ERD &amp; Normalization
   </div>
 </div>
 """, unsafe_allow_html=True)
 
 PAGES = [
     ("📊 Executive Dashboard", "dashboard"),
+    ("🧭 Interactive Diagrams & Docs", "showcase"),
     ("⚡ Live SQL Query Runner", "runner"),
     ("🗄️ Table Browser", "browser"),
     ("🧪 Custom SQL Sandbox", "sandbox"),
@@ -469,22 +467,13 @@ with st.sidebar:
             st.rerun()
 
     st.markdown("---")
-    st.markdown("### 🌐 Interactive Showcase")
-    st.link_button(
-        "↗ Open GitHub Pages Site",
-        GITHUB_PAGES_URL,
-        use_container_width=True,
-    )
-    st.caption("View DFDs, Crow's Foot ERD, Normalization & MySQL DDL.")
-
-    st.markdown("---")
     st.caption("MBA Year 1 — DBMS Capstone Project")
-    st.caption("Runs live against an in-memory 3NF SQLite replica of the MySQL schema.")
+    st.caption("12 Normalized Tables (3NF) • 60 Seeded Orders")
 
 page = st.session_state.active_page
 
 # =========================================================
-# Page 1: Executive Dashboard (Horizontal Wrapped Labels!)
+# Page 1: Executive Dashboard
 # =========================================================
 if page == "dashboard":
     kpi_df = pd.read_sql_query("""
@@ -576,11 +565,7 @@ if page == "dashboard":
         alt.Chart(trend)
         .mark_line(point=alt.OverlayMarkDef(filled=True, size=80), strokeWidth=3, color="#60A5FA")
         .encode(
-            x=alt.X(
-                "order_month:N",
-                title="Month",
-                axis=alt.Axis(labelAngle=0),
-            ),
+            x=alt.X("order_month:N", title="Month", axis=alt.Axis(labelAngle=0)),
             y=alt.Y("orders:Q", title="Orders", scale=alt.Scale(zero=True)),
             tooltip=["order_month:N", "orders:Q"],
         )
@@ -589,7 +574,23 @@ if page == "dashboard":
     st.altair_chart(chart_trend, use_container_width=True)
 
 # =========================================================
-# Page 2: Live SQL Query Runner (All 10 Managerial Queries)
+# Page 2: Embedded Interactive Showcase (index.html)
+# =========================================================
+elif page == "showcase":
+    st.subheader("Interactive DFDs, Crow's Foot ERD, Normalization & Business Rules")
+    html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
+    if os.path.exists(html_path):
+        with open(html_path, "r", encoding="utf-8") as f:
+            html_content = f.read()
+        components.html(html_content, height=920, scrolling=True)
+    else:
+        st.warning(
+            "Could not find `index.html` in the same folder as `streamlit_app.py`. "
+            "Make sure `index.html` is committed to the root of your GitHub repository."
+        )
+
+# =========================================================
+# Page 3: Live SQL Query Runner (All 10 Managerial Queries)
 # =========================================================
 elif page == "runner":
     st.subheader("Run Any of the 10 Managerial SQL Queries Live")
@@ -604,7 +605,7 @@ elif page == "runner":
         st.dataframe(df, use_container_width=True)
 
 # =========================================================
-# Page 3: Table Browser (All 12 Tables)
+# Page 4: Table Browser (All 12 Tables)
 # =========================================================
 elif page == "browser":
     st.subheader("Inspect the 12 Normalized 3NF Tables")
@@ -618,7 +619,7 @@ elif page == "browser":
     st.dataframe(df, use_container_width=True)
 
 # =========================================================
-# Page 4: Custom SQL Sandbox
+# Page 5: Custom SQL Sandbox
 # =========================================================
 elif page == "sandbox":
     st.subheader("Write & Execute Your Own Read-Only SQL")
@@ -636,3 +637,5 @@ elif page == "sandbox":
                 st.dataframe(res, use_container_width=True)
             except Exception as e:
                 st.error(f"SQL Error: {e}")
+
+Processed and analyzed in code
