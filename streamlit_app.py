@@ -1,15 +1,12 @@
 import sqlite3
-import os
-import random
-from datetime import datetime, timedelta
-
-import altair as alt
 import pandas as pd
 import streamlit as st
-import streamlit.components.v1 as components
+import altair as alt
+from datetime import datetime, timedelta
+import random
 
 # =========================================================
-# Page Config & Clean, Cohesive Styling
+# Page Config & Blinkit-inspired Styling
 # =========================================================
 st.set_page_config(
     page_title="Blinkit DBMS & Live SQL Analytics",
@@ -18,27 +15,16 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+GITHUB_PAGES_URL = "https://vansh-gupta-mbaaiba26057.github.io/blinkit-idm-project/"
+
 st.markdown("""
 <style>
-  /* Tighten overall Streamlit padding so content breathes cleanly */
-  .block-container {
-    padding-top: 1.4rem;
-    padding-bottom: 2rem;
-    padding-left: 2rem;
-    padding-right: 2rem;
-    max-width: 100%;
-  }
   .hero-box {
-    background: linear-gradient(135deg, rgba(248, 203, 70, 0.22), rgba(12, 131, 31, 0.12));
-    border: 1px solid rgba(12, 131, 31, 0.22);
+    background: linear-gradient(135deg, rgba(248, 203, 70, 0.25), rgba(12, 131, 31, 0.14));
+    border: 1px solid rgba(12, 131, 31, 0.25);
     border-radius: 12px;
-    padding: 0.95rem 1.25rem;
+    padding: 1.15rem 1.35rem;
     margin-bottom: 1rem;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.5rem;
   }
   .blinkit-pill {
     display: inline-block;
@@ -48,26 +34,19 @@ st.markdown("""
     padding: 0.18rem 0.55rem;
     border-radius: 6px;
     font-size: 0.9rem;
-    margin-right: 0.45rem;
+    margin-right: 0.4rem;
   }
   .blinkit-pill span { color: #0C831F; }
-  /* Clean sidebar navigation buttons */
+  /* Clean full-width nav buttons in sidebar */
   section[data-testid="stSidebar"] div.stButton > button {
     width: 100%;
     text-align: left;
     justify-content: flex-start;
-    padding: 0.65rem 0.9rem;
-    font-size: 0.93rem;
+    padding: 0.7rem 0.95rem;
+    font-size: 0.96rem;
     font-weight: 600;
     border-radius: 10px;
-    margin-bottom: 0.2rem;
-  }
-  /* Make embedded iframe look borderless and native */
-  iframe {
-    border: none !important;
-    border-radius: 12px !important;
-    width: 100% !important;
-    background: transparent !important;
+    margin-bottom: 0.25rem;
   }
 </style>
 """, unsafe_allow_html=True)
@@ -188,6 +167,7 @@ def init_db():
     );
     """)
 
+    # Seed Data (deterministic for reproducible demos)
     random.seed(42)
 
     zones = [
@@ -227,13 +207,14 @@ def init_db():
         (3, "SKU-COF-100", "Instant Coffee 100g", 240.00),
         (4, "SKU-SHP-180", "Herbal Shampoo 180ml", 185.00),
         (4, "SKU-SOP-3", "Bath Soap Pack (3 pcs)", 120.00),
-        (5, "SKU-DET-1K", "Liquid Detergent 1L", 265.00),
+        (5, "SKU-DET-1K", "Liquid Detergent 1L", 265.00),  # Dead-stock candidate
     ]
     cur.executemany(
         "INSERT INTO products (category_id, sku_code, product_name, current_price) VALUES (?, ?, ?, ?)",
         products,
     )
 
+    # Store inventory (deliberately include low-stock alerts)
     inv_rows = []
     for s_id in range(1, 5):
         for p_id in range(1, 13):
@@ -255,7 +236,7 @@ def init_db():
 
     replen_rows = []
     base_date = datetime(2026, 1, 15)
-    for _ in range(28):
+    for i in range(28):
         s_id = random.randint(1, 4)
         p_id = random.randint(1, 12)
         sup_id = random.randint(1, 4)
@@ -296,18 +277,19 @@ def init_db():
         partners,
     )
 
+    # 60 orders across Jan–Apr 2026 (leave customers 19 & 20 with ZERO orders, product 12 never ordered)
     price_map = {idx + 1: row[3] for idx, row in enumerate(products)}
     order_start = datetime(2026, 1, 20, 8, 0, 0)
     statuses = ["Delivered"] * 44 + ["Cancelled"] * 10 + ["Out for Delivery"] * 3 + ["Packing"] * 3
     random.shuffle(statuses)
 
     for order_idx in range(1, 61):
-        c_id = random.randint(1, 18)
+        c_id = random.randint(1, 18)  # 19 & 20 have 0 orders
         s_id = random.randint(1, 4)
         o_dt = order_start + timedelta(days=random.randint(0, 95), minutes=random.randint(0, 720))
         st_val = statuses[order_idx - 1]
 
-        chosen_prods = random.sample(range(1, 12), k=random.randint(1, 4))
+        chosen_prods = random.sample(range(1, 12), k=random.randint(1, 4))  # exclude 12 for dead-stock edge case
         items = []
         total = 0.0
         for p_id in chosen_prods:
@@ -352,40 +334,6 @@ def init_db():
 
 
 conn = init_db()
-
-# =========================================================
-# Helper: Cleanly Prepare Embedded HTML (Removes Double Chrome)
-# =========================================================
-EMBED_PATCH = """
-<style>
-  /* Remove outer margins & double scrollbars when embedded inside Streamlit */
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    overflow-x: hidden !important;
-  }
-  /* Hide standalone top header/navbar/footer if present so there's no website-in-website look */
-  header.site-header, nav.top-nav, .topbar, .navbar, footer.site-footer {
-    display: none !important;
-  }
-  /* Make inner containers span seamlessly */
-  .container, .main-content, main {
-    max-width: 100% !important;
-    padding-top: 0.75rem !important;
-    padding-left: 0.75rem !important;
-    padding-right: 0.75rem !important;
-    margin: 0 !important;
-    box-shadow: none !important;
-  }
-</style>
-"""
-
-def load_clean_html(path: str) -> str:
-    with open(path, "r", encoding="utf-8") as f:
-        raw = f.read()
-    if "</head>" in raw:
-        return raw.replace("</head>", f"{EMBED_PATCH}\n</head>", 1)
-    return EMBED_PATCH + raw
 
 # =========================================================
 # Prebuilt Analytical SQL Queries (SQLite-compatible)
@@ -490,11 +438,20 @@ ORDER BY total_units DESC;""",
 }
 
 # =========================================================
-# Unified Sidebar Navigation
+# Header & Modern Card-Style Navigation Panel
 # =========================================================
+st.markdown("""
+<div class="hero-box">
+  <span class="blinkit-pill">blink<span>it</span></span>
+  <strong style="font-size:1.15rem;">Dark Store Inventory, Order Fulfilment &amp; Operational Analytics</strong>
+  <div style="font-size:0.9rem; opacity:0.85; margin-top:0.25rem;">
+    Interactive Streamlit + Live SQLite Companion to the GitHub Pages Showcase (12 Normalized Tables • 60 Seeded Orders)
+  </div>
+</div>
+""", unsafe_allow_html=True)
+
 PAGES = [
     ("📊 Executive Dashboard", "dashboard"),
-    ("🧭 Architecture & Docs", "showcase"),
     ("⚡ Live SQL Query Runner", "runner"),
     ("🗄️ Table Browser", "browser"),
     ("🧪 Custom SQL Sandbox", "sandbox"),
@@ -504,12 +461,7 @@ if "active_page" not in st.session_state:
     st.session_state.active_page = "dashboard"
 
 with st.sidebar:
-    st.markdown("""
-    <div style="margin-bottom:0.8rem;">
-      <span class="blinkit-pill">blink<span>it</span></span>
-      <span style="font-weight:700; font-size:0.95rem;">IDM Capstone</span>
-    </div>
-    """, unsafe_allow_html=True)
+    st.markdown("### 🧭 Navigation")
     for label, key in PAGES:
         btn_type = "primary" if st.session_state.active_page == key else "secondary"
         if st.button(label, key=f"nav_{key}", type=btn_type, use_container_width=True):
@@ -517,27 +469,22 @@ with st.sidebar:
             st.rerun()
 
     st.markdown("---")
-    st.caption("MBA Year 1 — DBMS Capstone")
-    st.caption("12 Tables (3NF) • 60 Seeded Orders")
+    st.markdown("### 🌐 Interactive Showcase")
+    st.link_button(
+        "↗ Open GitHub Pages Site",
+        GITHUB_PAGES_URL,
+        use_container_width=True,
+    )
+    st.caption("View DFDs, Crow's Foot ERD, Normalization & MySQL DDL.")
+
+    st.markdown("---")
+    st.caption("MBA Year 1 — DBMS Capstone Project")
+    st.caption("Runs live against an in-memory 3NF SQLite replica of the MySQL schema.")
 
 page = st.session_state.active_page
 
-# Show the compact hero bar on native Streamlit pages (skip on full-bleed HTML view)
-if page != "showcase":
-    st.markdown("""
-    <div class="hero-box">
-      <div>
-        <span class="blinkit-pill">blink<span>it</span></span>
-        <strong style="font-size:1.1rem;">Dark Store Inventory, Order Fulfilment &amp; Operational Analytics</strong>
-      </div>
-      <div style="font-size:0.85rem; opacity:0.8;">
-        Unified DBMS App • Live SQLite • 12 Normalized Tables
-      </div>
-    </div>
-    """, unsafe_allow_html=True)
-
 # =========================================================
-# Page 1: Executive Dashboard
+# Page 1: Executive Dashboard (Horizontal Wrapped Labels!)
 # =========================================================
 if page == "dashboard":
     kpi_df = pd.read_sql_query("""
@@ -629,7 +576,11 @@ if page == "dashboard":
         alt.Chart(trend)
         .mark_line(point=alt.OverlayMarkDef(filled=True, size=80), strokeWidth=3, color="#60A5FA")
         .encode(
-            x=alt.X("order_month:N", title="Month", axis=alt.Axis(labelAngle=0)),
+            x=alt.X(
+                "order_month:N",
+                title="Month",
+                axis=alt.Axis(labelAngle=0),
+            ),
             y=alt.Y("orders:Q", title="Orders", scale=alt.Scale(zero=True)),
             tooltip=["order_month:N", "orders:Q"],
         )
@@ -638,60 +589,7 @@ if page == "dashboard":
     st.altair_chart(chart_trend, use_container_width=True)
 
 # =========================================================
-# Page 2: Architecture & Docs (Seamless Native + Full Diagrams)
-# =========================================================
-elif page == "showcase":
-    tab_native, tab_diagrams = st.tabs(["📐 Schema, Normalization & Business Rules (Native)", "🧭 Interactive Diagrams (DFD & ERD)"])
-
-    with tab_native:
-        st.markdown("### 12-Table Normalized Architecture (3NF)")
-        c1, c2, c3 = st.columns(3)
-        c1.info("**Master & Reference (5)**\n- `delivery_zones`\n- `dark_stores`\n- `categories`\n- `products`\n- `suppliers`")
-        c2.info("**Core Entities (3)**\n- `customers`\n- `delivery_partners`\n- `orders`")
-        c3.info("**Transactions & Bridges (4)**\n- `store_inventory` (M:N)\n- `order_items` (M:N)\n- `replenishment_orders`\n- `deliveries` (1:0..1)")
-
-        st.markdown("### Normalization Journey (UNF → 1NF → 2NF → 3NF)")
-        n1, n2, n3 = st.tabs(["1NF (Atomicity)", "2NF (No Partial Dependencies)", "3NF (No Transitive Dependencies)"])
-        with n1:
-            st.markdown("""
-            - Eliminated repeating item groups inside a single order row.
-            - Every column holds a single atomic value (e.g., separate `order_items` rows per SKU).
-            - Defined composite primary keys on bridge tables: `(store_id, product_id)` and `(order_id, product_id)`.
-            """)
-        with n2:
-            st.markdown("""
-            - Removed partial dependencies from composite keys.
-            - Product names, prices, and categories live in `products` / `categories` — not duplicated in `order_items`.
-            - `order_items` stores `unit_price_at_order` so historical invoices remain accurate even if current prices change.
-            """)
-        with n3:
-            st.markdown("""
-            - Removed transitive dependencies (e.g., `city` depends on `zone_id`, not `store_id` or `customer_id`).
-            - Extracted `delivery_zones` and `categories` into dedicated lookup tables.
-            - Zero update, insert, or delete anomalies remain across all 12 tables.
-            """)
-
-        with st.expander("📋 Key Business Rules & Constraints"):
-            st.markdown("""
-            - **1-to-Many:** One `delivery_zone` contains one or more `dark_stores` and serves zero or more `customers`.
-            - **Many-to-Many (via Bridges):** `dark_stores` ↔ `products` via `store_inventory`; `orders` ↔ `products` via `order_items`.
-            - **1-to-0..1:** An `order` has at most one `delivery` record (cancelled orders have zero delivery records).
-            - **Data Integrity:** `CHECK` constraints enforce `stock_qty >= 0`, `qty > 0`, `rider_rating BETWEEN 1 AND 5`, and valid timestamp ordering.
-            """)
-
-    with tab_diagrams:
-        html_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "index.html")
-        if os.path.exists(html_path):
-            cleaned_html = load_clean_html(html_path)
-            components.html(cleaned_html, height=1050, scrolling=True)
-        else:
-            st.info(
-                "To render your interactive SVG DFDs & Crow's Foot ERD here, make sure `index.html` "
-                "is in the same root folder as `streamlit_app.py`."
-            )
-
-# =========================================================
-# Page 3: Live SQL Query Runner (All 10 Managerial Queries)
+# Page 2: Live SQL Query Runner (All 10 Managerial Queries)
 # =========================================================
 elif page == "runner":
     st.subheader("Run Any of the 10 Managerial SQL Queries Live")
@@ -706,7 +604,7 @@ elif page == "runner":
         st.dataframe(df, use_container_width=True)
 
 # =========================================================
-# Page 4: Table Browser (All 12 Tables)
+# Page 3: Table Browser (All 12 Tables)
 # =========================================================
 elif page == "browser":
     st.subheader("Inspect the 12 Normalized 3NF Tables")
@@ -720,7 +618,7 @@ elif page == "browser":
     st.dataframe(df, use_container_width=True)
 
 # =========================================================
-# Page 5: Custom SQL Sandbox
+# Page 4: Custom SQL Sandbox
 # =========================================================
 elif page == "sandbox":
     st.subheader("Write & Execute Your Own Read-Only SQL")
