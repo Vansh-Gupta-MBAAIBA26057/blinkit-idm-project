@@ -637,5 +637,3 @@ elif page == "sandbox":
                 st.dataframe(res, use_container_width=True)
             except Exception as e:
                 st.error(f"SQL Error: {e}")
-
-Processed and analyzed in code
