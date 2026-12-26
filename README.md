@@ -5,7 +5,7 @@
 **MBA Year 1 • IDM (DBMS & SQL) Capstone Project**
 
 [![Live Showcase](https://img.shields.io/badge/Live%20Showcase-GitHub%20Pages-0C831F?style=for-the-badge&logo=githubpages&logoColor=white)](https://vansh-gupta-mbaaiba26057.github.io/blinkit-idm-project/)
-[![Streamlit App](https://img.shields.io/badge/Live%20SQL-Streamlit%20App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)]([https://share.streamlit.io/](https://blinkit-idm-project-idm.streamlit.app/))
+[![Streamlit App](https://img.shields.io/badge/Live%20SQL-Streamlit%20App-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://blinkit-idm-project-idm.streamlit.app/)
 [![Database](https://img.shields.io/badge/Database-MySQL%208.0%20%7C%20SQLite-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](#mysql-implementation)
 [![Normalization](https://img.shields.io/badge/Schema-12%20Tables%20%E2%80%A2%203NF-F8CB46?style=for-the-badge&logoColor=black)](#schema-overview)
 
